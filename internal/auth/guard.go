@@ -2,6 +2,7 @@ package auth
 
 import (
 	"context"
+	"crypto/sha256"
 	"strings"
 	"sync"
 	"time"
@@ -29,12 +30,14 @@ const (
 // LoginGuard is a Guard in memory: enough for one API instance. With
 // several, RedisGuard shares the count between them.
 type LoginGuard struct {
-	mu       sync.Mutex
-	entries  map[string]*attempts
-	maxFails int
-	baseLock time.Duration
-	maxLock  time.Duration
-	now      func() time.Time
+	mu sync.Mutex
+	// entries is keyed by a hash of the e-mail, so every entry has the same size.
+	entries   map[[sha256.Size]byte]*attempts
+	lastSweep time.Time
+	maxFails  int
+	baseLock  time.Duration
+	maxLock   time.Duration
+	now       func() time.Time
 }
 
 type attempts struct {
@@ -43,12 +46,16 @@ type attempts struct {
 	lastFail    time.Time
 }
 
-// sweepAt is how many tracked e-mails trigger a cleanup of stale entries.
-const sweepAt = 10_000
+const (
+	// sweepAt is how many tracked e-mails trigger a cleanup of stale entries.
+	sweepAt = 10_000
+	// sweepEvery is how often stale entries are cleaned up below that size.
+	sweepEvery = time.Minute
+)
 
 func NewLoginGuard() *LoginGuard {
 	return &LoginGuard{
-		entries:  map[string]*attempts{},
+		entries:  map[[sha256.Size]byte]*attempts{},
 		maxFails: maxFails,
 		baseLock: baseLock,
 		maxLock:  maxLock,
@@ -59,20 +66,20 @@ func NewLoginGuard() *LoginGuard {
 func (g *LoginGuard) Check(_ context.Context, email string) (time.Duration, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
+	now := g.now()
+	g.sweepIfDue(now)
 	a, ok := g.entries[key(email)]
 	if !ok {
 		return 0, nil
 	}
-	return max(a.lockedUntil.Sub(g.now()), 0), nil
+	return max(a.lockedUntil.Sub(now), 0), nil
 }
 
 func (g *LoginGuard) Fail(_ context.Context, email string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	now := g.now()
-	if len(g.entries) >= sweepAt {
-		g.sweep(now)
-	}
+	g.sweepIfDue(now)
 	a, ok := g.entries[key(email)]
 	if !ok {
 		a = &attempts{}
@@ -101,7 +108,13 @@ func (g *LoginGuard) Success(_ context.Context, email string) error {
 	return nil
 }
 
-func (g *LoginGuard) sweep(now time.Time) {
+// sweepIfDue drops stale entries while the guard is being used, so it needs
+// no goroutine of its own. The caller holds g.mu.
+func (g *LoginGuard) sweepIfDue(now time.Time) {
+	if len(g.entries) < sweepAt && now.Sub(g.lastSweep) < sweepEvery {
+		return
+	}
+	g.lastSweep = now
 	for k, a := range g.entries {
 		if now.After(a.lockedUntil) && now.Sub(a.lastFail) > g.maxLock {
 			delete(g.entries, k)
@@ -109,6 +122,7 @@ func (g *LoginGuard) sweep(now time.Time) {
 	}
 }
 
-func key(email string) string {
-	return strings.ToLower(strings.TrimSpace(email))
+// key identifies an e-mail in a Guard: a hash of its normalized form.
+func key(email string) [sha256.Size]byte {
+	return sha256.Sum256([]byte(strings.ToLower(strings.TrimSpace(email))))
 }

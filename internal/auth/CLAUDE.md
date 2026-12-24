@@ -7,6 +7,8 @@
 - Cookie `rastreia_refresh`: `HttpOnly`, `SameSite=Strict`, `Path=/auth`, mais checagem de `Origin` em login, cadastro e refresh. Exige front e API no mesmo site.
 - Papéis: `carrier` e `driver`. Token antigo sem `cid` é recusado.
 - Login: tempo constante para e-mail inexistente (hash fixo), mesma mensagem, bloqueio progressivo por e-mail depois de 5 erros contando e-mails que não existem. Log de falha leva só uma impressão do e-mail.
+- Login com e-mail acima de 254 bytes ou senha acima de 72 recebe o mesmo 401, sem chegar ao contador, ao banco ou ao bcrypt. O contador em memória guarda só o hash do e-mail e descarta entradas vencidas durante o uso.
+- `/auth/refresh` recusado leva o motivo no log (`missing session`, `invalid session`, `expired session`, `reused session`); a resposta não muda.
 - Senha: 10 a 72 bytes, recusa senhas comuns e a parte do e-mail antes do `@` (com 4 letras ou mais).
 - Com `REDIS_URL` e o Redis fora do ar, o login responde 503 em vez de logar sem contador.
 
