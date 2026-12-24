@@ -1,6 +1,7 @@
+import { onlineManager } from '@tanstack/react-query'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mockApi, renderApp } from '../../test/render'
 
 const session = { token: 't', role: 'driver', expires_in: 900 }
@@ -79,6 +80,17 @@ describe('app do motorista', () => {
     await userEvent.click(button)
     expect(await screen.findByText('Sem sinal. Quando voltar, toque de novo.')).toBeInTheDocument()
     await waitFor(() => expect(screen.getByRole('button', { name: 'Saí para entrega' })).toBeEnabled())
+  })
+
+  it('lista já carregada continua na tela quando a atualização falha', async () => {
+    mockApi({ 'POST /auth/refresh': () => [200, session], 'GET /me/deliveries': () => [200, [pickedUp]] })
+    renderApp('/motorista', undefined, { retryDelay: 0 })
+    const refresh = await screen.findByRole('button', { name: 'Atualizar' })
+    vi.mocked(globalThis.fetch).mockRejectedValue(new TypeError('Failed to fetch'))
+    await userEvent.click(refresh)
+    expect(await screen.findByText('Não deu para atualizar. Mostrando a última versão.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Para fazer (1)' })).toBeInTheDocument()
+    expect(screen.getByText('Maria')).toBeInTheDocument()
   })
 
   it('abre uma entrega que não está entre as 100 da lista', async () => {
@@ -263,5 +275,41 @@ describe('rota do motorista', () => {
     expect(await screen.findByText('Rota organizada. Mude a ordem se preferir.')).toBeInTheDocument()
     // Sem localização (como aqui), a ordem começa pela primeira parada.
     expect(calls.find((c) => c.path === '/me/route/optimize')!.body).toEqual({})
+  })
+})
+
+describe('celular sem sinal', () => {
+  afterEach(() => onlineManager.setOnline(true))
+
+  function loseSignal() {
+    onlineManager.setOnline(false)
+    vi.mocked(globalThis.fetch).mockRejectedValue(new TypeError('Failed to fetch'))
+  }
+
+  it('"Confirmar coleta" avisa em vez de ficar girando', async () => {
+    mockApi({
+      'POST /auth/refresh': () => [200, session],
+      'GET /deliveries/1': () => [200, { ...pickedUp, status: 'pending' }],
+      'GET /deliveries/1/events': () => [200, [{ id: 1, status: 'pending', created_at: '2026-10-01T12:00:00Z', note: 'Portão azul' }]],
+    })
+    renderApp('/motorista/entregas/1')
+    const button = await screen.findByRole('button', { name: 'Confirmar coleta' })
+    await screen.findByText('Portão azul')
+    loseSignal()
+    await userEvent.click(button)
+    expect(await screen.findByText('Sem sinal. Quando voltar, toque de novo.')).toBeInTheDocument()
+    // O histórico já carregado continua na tela.
+    await waitFor(() => expect(vi.mocked(globalThis.fetch).mock.calls.length).toBeGreaterThan(4))
+    expect(screen.getByText('Portão azul')).toBeInTheDocument()
+  })
+
+  it('digitar um código na rota avisa', async () => {
+    mockApi({ 'POST /auth/refresh': () => [200, session], 'GET /me/route': () => [200, route] })
+    renderApp('/motorista/rota')
+    const input = await screen.findByLabelText('Código do pacote')
+    loseSignal()
+    await userEvent.type(input, 'RSXXXXXXXXXX')
+    await userEvent.click(screen.getByRole('button', { name: 'Adicionar' }))
+    expect(await screen.findByText('Sem sinal. Bipe de novo quando voltar.')).toBeInTheDocument()
   })
 })

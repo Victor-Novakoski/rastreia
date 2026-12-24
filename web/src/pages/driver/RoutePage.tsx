@@ -28,11 +28,24 @@ import {
 export function RoutePage() {
   const route = useRoute()
   if (route.isPending) return <Loading label="Carregando rota" />
-  if (route.isError) return <LoadError error={route.error} onRetry={() => void route.refetch()} />
-  return <RouteView route={route.data} />
+  if (route.isLoadingError) return <LoadError error={route.error} onRetry={() => void route.refetch()} />
+  return (
+    <>
+      {route.isError && (
+        <div className="mb-3">
+          <Alert>Não deu para atualizar. Mostrando a última versão.</Alert>
+        </div>
+      )}
+      <RouteView route={route.data} />
+    </>
+  )
 }
 
 type Notice = { tone: 'success' | 'danger'; text: string } | null
+
+// As mudanças da rota vão uma de cada vez, para a resposta de uma antiga não
+// sobrescrever a de uma nova.
+const routeScope = { id: 'route' }
 
 function RouteView({ route }: { route: Route }) {
   const { api } = useAuth()
@@ -44,6 +57,7 @@ function RouteView({ route }: { route: Route }) {
   const saved = (r: Route) => queryClient.setQueryData(routeKey, r)
 
   const add = useMutation({
+    scope: routeScope,
     mutationFn: (text: string) => addToRoute(api, text),
     onSuccess: (r, text) => {
       saved(r)
@@ -60,6 +74,7 @@ function RouteView({ route }: { route: Route }) {
   })
 
   const optimize = useMutation({
+    scope: routeScope,
     mutationFn: async () => optimizeRoute(api, await currentPosition()),
     onSuccess: (r) => {
       saved(r)
@@ -82,10 +97,11 @@ function RouteView({ route }: { route: Route }) {
   }
 
   const reorder = useMutation({
+    scope: routeScope,
     mutationFn: (stops: Stop[]) => reorderRoute(api, packageIDs(stops)),
     onMutate: (stops) => {
       const before = queryClient.getQueryData<Route>(routeKey)
-      saved({ ...route, stops: renumber(stops) })
+      if (before) saved({ ...before, stops: renumber(stops) })
       return before
     },
     onSuccess: saved,
@@ -96,6 +112,7 @@ function RouteView({ route }: { route: Route }) {
   })
 
   const remove = useMutation({
+    scope: routeScope,
     mutationFn: (id: number) => removeFromRoute(api, id),
     onSuccess: saved,
     onError: changeFailed,
@@ -313,7 +330,7 @@ function StopList({ stops, onReorder, onRemove, busy }: StopListProps) {
           ref={(el) => {
             items.current[i] = el
           }}
-          className={`rounded-xl border bg-white p-3 shadow-sm ${drag?.index === i ? 'border-brand-600 ring-2 ring-brand-600' : 'border-slate-200'} ${finished(s) ? 'opacity-70' : ''}`}
+          className={`rounded-xl border p-3 shadow-sm ${drag?.index === i ? 'border-brand-600 ring-2 ring-brand-600' : 'border-slate-200'} ${finished(s) ? 'bg-slate-50' : 'bg-white'}`}
         >
           <div className="flex items-start gap-3">
             <span
