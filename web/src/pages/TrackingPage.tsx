@@ -1,16 +1,24 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { PublicLayout } from '../components/PublicLayout'
-import { Spinner } from '../components/Spinner'
 import { StatusBadge } from '../components/StatusBadge'
 import { LiveBadge } from '../components/LiveBadge'
 import { PushToggle } from '../components/PushToggle'
 import { StatusIcon } from '../components/StatusIcon'
 import { ApiError } from '../lib/api'
 import { formatDateTime } from '../lib/format'
-import { statusInfo, toneClasses } from '../lib/status'
+import { statusInfo, toneClasses, type Status } from '../lib/status'
 import { getTracking, isValidCode, normalizeCode, type Tracking } from '../lib/tracking'
 import { useLive } from '../lib/useLive'
+
+/** Uma frase por status, no mesmo tom do e-mail (internal/notify/email.go). */
+const statusSentence: Record<Status, string> = {
+  pending: 'Sua entrega foi registrada e está aguardando coleta.',
+  picked_up: 'O motorista coletou sua entrega.',
+  in_transit: 'Sua entrega saiu para entrega e chega em breve.',
+  delivered: 'Sua entrega foi concluída.',
+  failed: 'Não conseguimos entregar desta vez. A transportadora vai tentar de novo ou falar com você.',
+}
 
 type State =
   | { kind: 'loading' }
@@ -59,9 +67,10 @@ export function TrackingPage() {
     <PublicLayout>
       <p className="font-mono text-sm tracking-wider text-slate-600">{code}</p>
       {state.kind === 'loading' && (
-        <div className="mt-8 flex justify-center text-slate-600">
-          <Spinner label="Carregando rastreio" />
-        </div>
+        <p role="status" className="mt-8 flex items-center justify-center gap-2 text-slate-600">
+          <span className="size-5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+          Carregando rastreio
+        </p>
       )}
       {state.kind === 'not-found' && (
         <Message title="Não encontramos essa entrega">
@@ -74,7 +83,7 @@ export function TrackingPage() {
           <button
             type="button"
             onClick={() => setAttempt((n) => n + 1)}
-            className="font-semibold text-brand-700 underline underline-offset-2"
+            className="inline-flex min-h-11 items-center font-semibold text-brand-700 underline underline-offset-2"
           >
             Tentar de novo
           </button>
@@ -103,13 +112,14 @@ function TrackingDetails({ tracking, live }: { tracking: Tracking; live: boolean
       <h1 className="mt-1 text-2xl font-bold">Olá, {tracking.recipient_first_name}</h1>
       {tracking.carrier_name && (
         <p className="mt-1 text-slate-600">
-          Entrega feita por <span className="font-semibold text-slate-900">{tracking.carrier_name}</span>
+          Transportadora: <span className="font-semibold text-slate-900">{tracking.carrier_name}</span>
         </p>
       )}
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <StatusBadge status={tracking.status} size="lg" />
         {live && <LiveBadge />}
       </div>
+      <p className="mt-3">{statusSentence[tracking.status]}</p>
       <p className="mt-2 text-sm text-slate-600">Atualizado em {formatDateTime(tracking.updated_at)}</p>
       {tracking.status !== 'delivered' && <PushToggle code={tracking.tracking_code} />}
 

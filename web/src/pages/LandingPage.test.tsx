@@ -13,6 +13,15 @@ describe('página inicial', () => {
     expect(screen.getAllByRole('link', { name: 'Entrar' }).map((a) => a.getAttribute('href'))).toContain('/transportadora/entrar')
   })
 
+  it('não promete previsão de entrega e aponta para o código', async () => {
+    mockApi({ 'POST /auth/refresh': () => [401, {}] })
+    renderApp('/')
+    const code = await screen.findByRole('link', { name: 'Código no GitHub' })
+    expect(code).toHaveAttribute('href', 'https://github.com/Victor-Novakoski/rastreia')
+    expect(code).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(screen.queryByText(/Previsto|atrasou/)).not.toBeInTheDocument()
+  })
+
   it('rastreia direto pelo código', async () => {
     mockApi({ 'POST /auth/refresh': () => [401, {}], 'GET /public/tracking/RS7K2M9QXA4P': () => [404, {}] })
     renderApp('/')
@@ -34,6 +43,6 @@ describe('página inicial', () => {
     mockApi({ 'POST /auth/refresh': () => [401, {}] })
     renderApp('/motorista')
     expect(await screen.findByRole('heading', { name: 'Entrar no app' })).toBeInTheDocument()
-    expect(screen.getByText(/Sua conta é criada pela transportadora/)).toBeInTheDocument()
+    expect(screen.getByText('Sua conta é criada pela transportadora. Fale com ela se não conseguir entrar.')).toBeInTheDocument()
   })
 })

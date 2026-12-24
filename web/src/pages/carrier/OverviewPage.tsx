@@ -23,8 +23,9 @@ export function OverviewPage() {
   const welcome = (location.state as { welcome?: boolean } | null)?.welcome
 
   if (summary.isPending || drivers.isPending) return <Loading label="Carregando visão geral" />
-  if (summary.isError) return <LoadError error={summary.error} onRetry={() => void summary.refetch()} />
-  if (drivers.isError) return <LoadError error={drivers.error} onRetry={() => void drivers.refetch()} />
+  // Uma atualização que falha não apaga os números que já estão na tela.
+  if (!summary.data) return <LoadError error={summary.error} onRetry={() => void summary.refetch()} />
+  if (!drivers.data) return <LoadError error={drivers.error} onRetry={() => void drivers.refetch()} />
 
   const counts = summary.data.by_status
   const total = statuses.reduce((n, s) => n + counts[s], 0)
@@ -56,7 +57,7 @@ export function OverviewPage() {
           Números
         </h2>
         <div className="grid gap-3 sm:grid-cols-3">
-          <Stat label="Em andamento" value={open} to="/transportadora/entregas" />
+          <Stat label="Em andamento" value={open} />
           <Stat label="Entregues" value={counts.delivered} to="/transportadora/entregas?status=delivered" tone="success" />
           <Stat
             label="Sem motorista"
@@ -98,19 +99,24 @@ function Stat({
 }: {
   label: string
   value: number
-  to: string
+  /** Sem destino, o número não é clicável: a lista não tem filtro para ele. */
+  to?: string
   tone?: 'success' | 'warning'
   hint?: string
 }) {
   const color = tone === 'success' ? 'text-success-fg' : tone === 'warning' ? 'text-danger-fg' : 'text-slate-900'
-  return (
-    <Link
-      to={to}
-      className="rounded-xl border border-slate-200 bg-white p-5 hover:border-brand-600 focus-visible:outline-2 focus-visible:outline-brand-600"
-    >
+  const card = 'rounded-xl border border-slate-200 bg-white p-5'
+  const content = (
+    <>
       <span className="block text-sm font-medium text-slate-600">{label}</span>
       <span className={`mt-1 block text-3xl font-bold ${color}`}>{value}</span>
       {hint && <span className="mt-1 block text-sm text-slate-600">{hint}</span>}
+    </>
+  )
+  if (!to) return <div className={card}>{content}</div>
+  return (
+    <Link to={to} className={`${card} hover:border-brand-600 focus-visible:outline-2 focus-visible:outline-brand-600`}>
+      {content}
     </Link>
   )
 }
@@ -151,7 +157,7 @@ function Step({ done, n, children }: { done: boolean; n: number; children: React
         {done ? '✓' : n}
         <span className="sr-only">{done ? ' (feito)' : ''}</span>
       </span>
-      <p className={done ? 'text-slate-500 line-through' : ''}>{children}</p>
+      <p className={done ? 'text-slate-600 line-through' : ''}>{children}</p>
     </li>
   )
 }

@@ -64,7 +64,7 @@ export function LoginPage({ audience }: { audience: Role }) {
           </>
         ) : (
           <>
-            <p>Sua conta é criada pela transportadora. Esqueceu a senha? Peça uma nova para ela.</p>
+            <p>Sua conta é criada pela transportadora. Fale com ela se não conseguir entrar.</p>
             <p>
               É transportadora? <AuthLink to="/transportadora/entrar">Entre no painel</AuthLink>
             </p>

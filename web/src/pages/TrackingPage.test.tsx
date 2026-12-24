@@ -55,6 +55,23 @@ describe('TrackingPage', () => {
     expect(items[2]).toContain('Aguardando coleta')
   })
 
+  it('mostra o carregando, a transportadora e uma frase sobre o status', async () => {
+    mockFetch(200, {
+      tracking_code: 'RS7K2M9QXA4P',
+      status: 'failed',
+      recipient_first_name: 'Maria',
+      carrier_name: 'Expresso Sul',
+      updated_at: '2026-10-01T15:00:00Z',
+      events: [],
+    })
+    renderAt('/rastreio/RS7K2M9QXA4P')
+    expect(screen.getByRole('status')).toHaveTextContent('Carregando rastreio')
+    expect(screen.getByText('Carregando rastreio')).not.toHaveClass('sr-only')
+
+    expect(await screen.findByText(/Não conseguimos entregar desta vez/)).toBeInTheDocument()
+    expect(screen.getByText('Expresso Sul').parentElement).toHaveTextContent('Transportadora: Expresso Sul')
+  })
+
   it('404 vira "não encontramos"', async () => {
     mockFetch(404, { error: 'not found' })
     renderAt('/rastreio/RS7K2M9QXA4P')
