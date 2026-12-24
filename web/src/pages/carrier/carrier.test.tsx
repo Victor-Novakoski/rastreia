@@ -82,7 +82,8 @@ describe('login', () => {
 
     expect(await screen.findByRole('heading', { name: 'Olá, Carla' })).toBeInTheDocument()
     expect(await screen.findByText('Expresso Sul')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Em andamento\s*6/ })).toBeInTheDocument()
+    expect(screen.getByText('Em andamento').parentElement).toHaveTextContent('6')
+    expect(screen.queryByRole('link', { name: /Em andamento/ })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Sem motorista\s*2/ })).toHaveAttribute(
       'href',
       '/transportadora/entregas?status=pending&driver=none',
