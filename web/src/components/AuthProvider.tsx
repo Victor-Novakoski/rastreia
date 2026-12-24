@@ -24,13 +24,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       sessionRef.current = session
       // Os dados de uma conta não ficam no cache para a próxima: nem depois
       // de sair, nem quando a sessão vence ou vira a de outra conta (alguém
-      // entrou com outro login em outra aba).
-      if (before && !session) queryClient.clear()
+      // entrou com outro login em outra aba). Sem sessão, limpa mesmo sem
+      // lembrar de uma anterior: o provider pode ter acabado de montar.
+      if (!session) queryClient.clear()
       else if (before && session && !sameUser(before, session)) void queryClient.resetQueries()
       setState(session ? { status: 'authenticated', session } : { status: 'anonymous' })
     },
     [queryClient],
   )
+
+  // Nas telas sem sessão (o rastreio) o provider desmonta e esquece de quem
+  // eram os dados: eles saem da memória junto.
+  const mounted = useRef(false)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+      // Espera o React terminar a troca de tela: o StrictMode remonta na hora,
+      // e as consultas da tela nova já estão em uso e precisam ficar.
+      queueMicrotask(() => {
+        if (mounted.current) return
+        queryClient.removeQueries({ type: 'inactive' })
+        queryClient.getMutationCache().clear()
+      })
+    }
+  }, [queryClient])
 
   // Ao abrir a página, o cookie diz se ainda existe uma sessão.
   useEffect(() => {
