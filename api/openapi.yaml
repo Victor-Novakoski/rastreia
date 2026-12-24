@@ -709,8 +709,10 @@ paths:
     post:
       summary: Put the stops in a short order
       description: |
-        Nearest neighbor and 2-opt over straight-line distances, starting near the driver's position
-        when sent. Stops without a map position go to the end. Send {} to start from the first stop.
+        Finished stops (every package delivered) stay first, in the order they were. The others are
+        ordered by nearest neighbor and 2-opt over straight-line distances, starting near the driver's
+        position when sent, else near the last finished stop on the map. Pending stops without a map
+        position go to the end. With {} and nothing finished, it starts from the first stop.
       security: [{ bearer: [] }]
       requestBody:
         required: true
