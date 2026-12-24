@@ -32,6 +32,7 @@ Itens 12, 16, 26 e 27: vazamento de informação, dados sensíveis, logs e audit
 - 401, 403 e 429 saem como aviso, com a mensagem `request denied` e o motivo (`missing token`, `invalid token`, `role driver not allowed`, `rate limit login`, `login locked`, `wrong e-mail or password`). Dá para filtrar por eles e criar alertas. Erros 5xx saem como erro, e pânico vem com a pilha.
 - Falha de login leva o IP e uma impressão do e-mail (SHA-256 cortado), nunca o e-mail.
 - O log grava a rota (`/public/tracking/{code}`), não o caminho, e nunca a query string: código de rastreio e a busca do painel (que pode ter o nome do destinatário) ficam de fora. Sem senha, token ou corpo de requisição no log. Testado em `internal/server`.
+- Falha no envio de e-mail registra o motivo e o código SMTP, sem o endereço nem a resposta do servidor de e-mail. Testado em `internal/notify`.
 - WebSocket do painel recusado (token inválido na primeira mensagem) também gera um aviso, `websocket denied`.
 
 **Falta**
@@ -49,6 +50,7 @@ O sistema guarda nome, e-mail, telefone e endereço do destinatário, com o pont
 - As inscrições de push são apagadas quando a entrega é entregue ou quando o serviço de push diz que expiraram.
 - Retenção: `RETENTION_DAYS` (padrão 90, mínimo 31) dias depois de entregue ou da última falha, a API troca o nome por "Destinatário removido" e apaga e-mail, telefone, endereço (CEP, rua, número, complemento, bairro e ponto de referência), coordenadas, as observações dos eventos (texto livre que pode citar pessoas) e as inscrições de push. Entrega que ficou parada mais de 1 ano sem terminar recebe o mesmo tratamento. Ficam a cidade, a UF, a entrega e o histórico de status, para os relatórios; a entrega anonimizada não aceita mais alteração (409), para os dados não voltarem, e o link público dela responde 404. Roda a cada hora em `internal/retention`, testado com Postgres real.
 - A mesma tarefa apaga as chaves de idempotência com mais de 24 horas e os refresh tokens vencidos.
+- A mensagem de notificação que falhou fica na fila `.dead` do RabbitMQ por no máximo 7 dias (`x-message-ttl`).
 - Coleta só o necessário: o telefone entra porque o motorista precisa falar com o destinatário na entrega; CPF e outros documentos do destinatário não são pedidos.
 
 **Falta**

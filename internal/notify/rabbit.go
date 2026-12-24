@@ -19,11 +19,14 @@ const (
 	PushQueue  = "notifications.push"
 
 	RetryDelayMillis = 30_000
+	// DeadTTLMillis is how long a parked message is kept (7 days). It names
+	// the recipient, so it must not outlive the retention of the deliveries.
+	DeadTTLMillis = 7 * 24 * 60 * 60 * 1000
 )
 
 // queues lists the consumer queues. A failed message waits in <queue>.retry
 // for RetryDelayMillis and goes back; after Consumer.MaxAttempts it is parked
-// in <queue>.dead.
+// in <queue>.dead, for DeadTTLMillis.
 var queues = []string{EmailQueue, PushQueue}
 
 func retryQueue(q string) string { return q + ".retry" }
@@ -57,7 +60,9 @@ func Declare(ch *amqp.Channel) error {
 				"x-dead-letter-exchange":    "",
 				"x-dead-letter-routing-key": name,
 			}},
-			{deadQueue(name), nil},
+			{deadQueue(name), amqp.Table{
+				"x-message-ttl": int32(DeadTTLMillis),
+			}},
 		}
 		for _, q := range decl {
 			if _, err := ch.QueueDeclare(q.name, true, false, false, false, q.args); err != nil {
