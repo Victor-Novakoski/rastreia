@@ -10,7 +10,3 @@ Com sinal ruim, o primeiro envio pode chegar e a resposta não; o motorista toca
 ## Decisão
 
 No app do motorista, 409 de uma repetição conta como sucesso se o status já é o pedido.
-
-## Consequência
-
-Não registrada além do contexto.

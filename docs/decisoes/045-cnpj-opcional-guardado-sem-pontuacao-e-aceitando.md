@@ -12,7 +12,3 @@ A Receita passou a emitir CNPJ com letras em julho de 2026; o dígito verificado
 CNPJ opcional, guardado sem pontuação e aceitando o formato alfanumérico.
 
 Alternativas descartadas: CNPJ obrigatório, que atrapalha quem só quer testar.
-
-## Consequência
-
-Não registrada além do contexto.

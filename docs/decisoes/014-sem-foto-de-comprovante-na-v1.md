@@ -10,7 +10,3 @@ Evita upload (e seus riscos) até o fluxo principal estar pronto.
 ## Decisão
 
 Sem foto de comprovante na v1.
-
-## Consequência
-
-Não registrada além do contexto.

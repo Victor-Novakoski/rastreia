@@ -12,7 +12,3 @@ O front vai ser estático numa CDN, e a política acompanha o HTML sem depender 
 CSP do front numa `<meta>` injetada no build.
 
 Alternativas descartadas: CSP só no cabeçalho da CDN; nonce, que exige servidor.
-
-## Consequência
-
-Não registrada além do contexto.

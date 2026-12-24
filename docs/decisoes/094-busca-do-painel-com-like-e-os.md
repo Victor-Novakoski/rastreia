@@ -12,7 +12,3 @@
 Busca do painel com `LIKE`, e os acentos tirados por `translate` no SQL e por um `Replacer` no Go.
 
 Alternativas descartadas: pg_trgm com índice GIN e unaccent, extensões a instalar no banco; busca no front, que só enxerga a página carregada.
-
-## Consequência
-
-Não registrada além do contexto.

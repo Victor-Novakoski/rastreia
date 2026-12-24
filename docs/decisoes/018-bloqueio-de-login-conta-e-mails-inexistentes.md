@@ -10,7 +10,3 @@ Senão o bloqueio revelaria quais e-mails têm conta.
 ## Decisão
 
 Bloqueio de login conta e-mails inexistentes também.
-
-## Consequência
-
-Não registrada além do contexto.

@@ -13,4 +13,4 @@ Sem período de tolerância para refresh simultâneo.
 
 ## Consequência
 
-Em 07/10 o problema apareceu e foi resolvido no front, com a trava entre abas (ver acima).
+Em 07/10 o problema apareceu e foi resolvido no front, com a trava entre abas ([081](081-trava-entre-abas-navigator-locks-na-renovacao.md)).

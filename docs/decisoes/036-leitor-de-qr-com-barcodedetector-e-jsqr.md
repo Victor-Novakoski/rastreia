@@ -12,7 +12,3 @@ O Chrome do Android lê nativo e rápido; no iPhone o jsQR lê os quadros do ví
 Leitor de QR com `BarcodeDetector` e jsQR de reserva.
 
 Alternativas descartadas: html5-qrcode, parado; zxing com WebAssembly baixado de CDN, que a CSP barra.
-
-## Consequência
-
-Não registrada além do contexto.

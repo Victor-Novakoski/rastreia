@@ -10,7 +10,3 @@ Uma entrega que nunca termina guardaria os dados para sempre; e uma edição que
 ## Decisão
 
 Entrega parada há mais de 1 ano também é anonimizada, e a anonimizada não muda mais.
-
-## Consequência
-
-Não registrada além do contexto.

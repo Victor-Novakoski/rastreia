@@ -10,7 +10,3 @@ A observação é texto livre do motorista e pode ter dado pessoal ("deixei com 
 ## Decisão
 
 Rastreio público sem as observações dos eventos.
-
-## Consequência
-
-Não registrada além do contexto.

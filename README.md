@@ -35,7 +35,7 @@ Feito em Go e React, com PostgreSQL, Redis e RabbitMQ. Roda inteiro na máquina 
 ## Destaques técnicos
 
 - **Várias transportadoras no mesmo banco.** O `carrier_id` vem do token, nunca do corpo da requisição, e o que é de outra transportadora responde 404. O isolamento tem testes de IDOR pela API, com Postgres de verdade.
-- **Notificação que não se perde.** A troca de status e o "falta avisar" são gravados na mesma transação (outbox). Um relay publica no RabbitMQ com confirmação, e um worker separado manda o e-mail e o Web Push, com nova tentativa a cada 30 s e fila de falhas.
+- **Notificação que sobrevive a quedas.** A troca de status e o "falta avisar" são gravados na mesma transação (outbox). Um relay publica no RabbitMQ com confirmação, e um worker separado manda o e-mail e o Web Push: se o RabbitMQ, o worker ou a API caírem, o aviso espera e sai quando voltarem. Aviso com mais de 1 hora é descartado de propósito ([decisão 088](docs/decisoes/088-aviso-com-mais-de-1-hora-e.md)). Envio que falha é tentado de novo a cada 30 s e, depois de 5 tentativas, a mensagem vai para a fila de falhas.
 - **Tempo real entre instâncias.** WebSocket no rastreio e no painel, com Redis pub/sub para a API rodar em mais de uma instância. O painel recebe só o id e o status, sem dado pessoal.
 - **Rota sem serviço pago.** Vizinho mais próximo + 2-opt em Go, em linha reta: para 30 a 50 paradas, fica perto do ótimo em microssegundos.
 - **Sessão.** Access token de 15 min só em memória e refresh token opaco e rotativo em cookie `HttpOnly`. Reusar um token já trocado derruba a sessão inteira, e uma trava entre abas evita duas renovações ao mesmo tempo.
@@ -58,7 +58,7 @@ flowchart LR
     worker -.->|inscrições de push| pg
 ```
 
-Dois binários Go saem da mesma imagem Docker: a API, que também aplica as migrations, publica o outbox e roda a retenção de dados, e o worker de notificações. Redis e RabbitMQ são opcionais na API: sem eles, o tempo real e os limites ficam em memória e as notificações esperam no banco. Os detalhes estão em [ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Dois binários Go saem da mesma imagem Docker: a API, que também aplica as migrations, publica o outbox e roda a retenção de dados, e o worker de notificações. Redis e RabbitMQ são opcionais na API: sem eles, o tempo real e os limites ficam em memória e as notificações esperam no banco (por até 1 hora). Os detalhes estão em [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Stack
 
@@ -130,11 +130,11 @@ Se o `docker compose up` completo estiver rodando, pare antes os serviços `api`
 
 1. Abra http://localhost:5173, clique em "Entrar" e use a conta demo.
 2. Em "Motoristas", cadastre um motorista.
-3. Em "Entregas", clique em "Nova entrega": o CEP preenche rua, bairro e cidade, e o pino no mapa dá para arrastar. Escolha o motorista e clique em "Criar entrega".
-4. Na entrega criada, abra "imprimir etiqueta" para ver o QR-code e "ver rastreio público" numa aba ao lado.
+3. Em "Entregas", crie três entregas com endereços diferentes. Em "Nova entrega", o CEP preenche rua, bairro e cidade; depois do número, clique em "Achar no mapa" para marcar o pino (dá para arrastar). Escolha o motorista e clique em "Criar entrega".
+4. Numa das entregas criadas, abra "imprimir etiqueta" para ver o QR-code e "ver rastreio público" numa aba ao lado.
 5. Numa janela anônima, entre como o motorista em "Sou motorista".
-6. Em "Rota de hoje", digite o código da entrega (ou bipe a etiqueta com a câmera) e toque em "Organizar melhor rota".
-7. Abra a entrega e toque em "Confirmar coleta" e depois em "Saí para entrega". A aba do rastreio muda sozinha, e cada mudança gera um e-mail no Mailpit.
+6. Em "Rota de hoje", digite os códigos das três entregas, um por vez (ou bipe as etiquetas com a câmera), e toque em "Organizar melhor rota".
+7. Abra a entrega cujo rastreio está na outra aba e toque em "Confirmar coleta" e depois em "Saí para entrega". A aba do rastreio muda sozinha, e cada mudança gera um e-mail no Mailpit.
 
 ## Testes
 
@@ -248,14 +248,14 @@ internal/
   httpx/, apperr/     helpers de HTTP e erros de domínio
   testdb/, testredis/ Postgres e Redis temporários para os testes de integração
 web/                  front: página inicial, painel, app do motorista e rastreio público
-docs/                 produto, arquitetura, segurança, design, regras, tarefas e decisões
+docs/                 produto, arquitetura, segurança, design, decisões, índice e capturas de tela
 ```
 
 ## Decisões
 
 - **sqlc em vez de ORM:** o SQL é escrito à mão e revisável, e o Go é gerado com tipos; erro de SQL aparece ao gerar, não em produção.
 - **Status muda só por evento:** cada mudança vira uma linha em `delivery_events`, que é o histórico do rastreio e o outbox das notificações.
-- **Outbox em vez de publicar depois do commit:** se a API cair ou o RabbitMQ estiver fora, o aviso continua gravado e sai quando der.
+- **Outbox em vez de publicar depois do commit:** se a API cair ou o RabbitMQ estiver fora, o aviso continua gravado e sai na volta, se ainda não tiver passado de 1 hora.
 - **Redis opcional:** com ele, o tempo real e os limites valem para todas as instâncias; sem ele, a API roda sozinha com tudo em memória.
 - **Rota sem serviço pago:** uma heurística em Go no lugar do Google, do Mapbox ou de um servidor OSRM para manter.
 - **Código de rastreio sem 0/O e 1/I:** fácil de ditar por telefone e impossível de adivinhar a partir de outro código.

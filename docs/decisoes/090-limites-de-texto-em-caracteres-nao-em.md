@@ -10,7 +10,3 @@
 ## Decisão
 
 Limites de texto em caracteres, não em bytes.
-
-## Consequência
-
-Não registrada além do contexto.

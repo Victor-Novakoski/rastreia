@@ -5,14 +5,8 @@
 
 ## Contexto
 
-O responsável cadastra a conta e os motoristas; convites e papéis internos ficam fora do escopo
+O responsável cadastra a conta e os motoristas; convites e papéis internos ficam fora do escopo ([PRD](../PRD.md)).
 
 ## Decisão
 
 Um usuário por transportadora por enquanto.
-
-Alternativas descartadas: [PRD](../PRD.md.
-
-## Consequência
-
-).

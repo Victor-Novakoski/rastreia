@@ -12,7 +12,3 @@ Sem isso, outro site poderia logar o navegador da vítima numa conta do atacante
 Login e cadastro também conferem o `Origin`.
 
 Alternativas descartadas: token anti-CSRF, que exigiria uma chamada a mais antes do login.
-
-## Consequência
-
-Não registrada além do contexto.

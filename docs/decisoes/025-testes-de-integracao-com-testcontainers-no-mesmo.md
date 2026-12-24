@@ -12,7 +12,3 @@ Um container por pacote e um banco novo por teste; pulados com `-short` ou sem D
 Testes de integração com testcontainers, no mesmo `go test`.
 
 Alternativas descartadas: build tag `integration`.
-
-## Consequência
-
-Não registrada além do contexto.

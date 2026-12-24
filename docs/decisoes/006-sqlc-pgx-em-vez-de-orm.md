@@ -12,7 +12,3 @@ SQL escrito à mão e revisável, código tipado gerado, parâmetros sempre — 
 sqlc + pgx em vez de ORM.
 
 Alternativas descartadas: GORM, ent.
-
-## Consequência
-
-Não registrada além do contexto.
