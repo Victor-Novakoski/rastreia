@@ -10,7 +10,3 @@ Num celular dividido, a próxima pessoa entraria com a conta de quem achou que t
 ## Decisão
 
 Sair só quando a API confirma.
-
-## Consequência
-
-Não registrada além do contexto.

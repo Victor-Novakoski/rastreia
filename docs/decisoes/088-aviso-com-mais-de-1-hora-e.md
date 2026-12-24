@@ -10,7 +10,3 @@ Com o worker parado a fila acumula, e mandar "Saiu para entrega" horas depois co
 ## Decisão
 
 Aviso com mais de 1 hora é descartado também no worker.
-
-## Consequência
-
-Não registrada além do contexto.

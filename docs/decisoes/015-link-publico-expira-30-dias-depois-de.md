@@ -10,7 +10,3 @@ Menos dado pessoal exposto (LGPD) sem atrapalhar o cliente.
 ## Decisão
 
 Link público expira 30 dias depois de concluída a entrega.
-
-## Consequência
-
-Não registrada além do contexto.

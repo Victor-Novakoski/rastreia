@@ -12,7 +12,3 @@ O token já diz quem é e de onde; os services recebem o `auth.Claims` e cada qu
 `carrier_id` no token (`cid`) e filtro no service, não em middleware.
 
 Alternativas descartadas: buscar a transportadora no banco a cada requisição.
-
-## Consequência
-
-Não registrada além do contexto.

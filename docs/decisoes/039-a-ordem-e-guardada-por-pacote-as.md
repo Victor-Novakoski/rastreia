@@ -10,7 +10,3 @@ Pacotes da mesma parada ficam juntos no lugar do primeiro, então reordenar para
 ## Decisão
 
 A ordem é guardada por pacote; as paradas são calculadas na leitura.
-
-## Consequência
-
-Não registrada além do contexto.

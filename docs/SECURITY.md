@@ -2,7 +2,7 @@
 
 Como o Rastreia trata cada risco, o que já está feito e o que falta. O que falta virou issue no GitHub; o checklist para cada mudança está no [CLAUDE.md](../CLAUDE.md#segurança-checklist-de-toda-mudança).
 
-Situação revisada em 08/10/2026, ao fim da etapa 6.7 (acabamento e revisão geral).
+Situação revisada em 08/10/2026, ao fim da revisão geral do projeto.
 
 **Legenda:** ✅ feito · 🟡 parcial · 🔴 pendente · ⚪ ainda não se aplica (regra definida para quando se aplicar)
 

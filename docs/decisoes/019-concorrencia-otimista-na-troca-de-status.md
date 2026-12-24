@@ -12,7 +12,3 @@ O `UPDATE` confere o status anterior (`WHERE status = from_status`); dois evento
 Concorrência otimista na troca de status.
 
 Alternativas descartadas: `SELECT ... FOR UPDATE`.
-
-## Consequência
-
-Não registrada além do contexto.

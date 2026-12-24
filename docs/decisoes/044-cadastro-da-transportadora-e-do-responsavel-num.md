@@ -12,7 +12,3 @@
 Cadastro da transportadora e do responsável num único `INSERT` com CTE.
 
 Alternativas descartadas: transação com `InTx` no pacote user.
-
-## Consequência
-
-Não registrada além do contexto.

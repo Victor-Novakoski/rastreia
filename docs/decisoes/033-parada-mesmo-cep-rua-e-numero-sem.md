@@ -10,7 +10,3 @@ Apartamentos de um prédio são uma parada só; entregas antigas agrupam pelo te
 ## Decisão
 
 Parada = mesmo CEP, rua e número, sem olhar o complemento.
-
-## Consequência
-
-Não registrada além do contexto.

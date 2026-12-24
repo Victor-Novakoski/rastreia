@@ -12,7 +12,3 @@ Publicar direto depois do commit perde a notificação se a API cair ou o Rabbit
 `delivery_events` como outbox, com um relay na API que publica no RabbitMQ.
 
 Alternativas descartadas: publicar após o commit; tabela `outbox` separada, que duplicaria o evento.
-
-## Consequência
-
-Não registrada além do contexto.

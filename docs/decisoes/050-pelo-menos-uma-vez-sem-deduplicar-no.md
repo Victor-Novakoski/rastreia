@@ -10,7 +10,3 @@ Duplicar um e-mail raro é aceitável e deduplicar exigiria banco ou Redis no wo
 ## Decisão
 
 Pelo menos uma vez, sem deduplicar no worker.
-
-## Consequência
-
-Não registrada além do contexto.

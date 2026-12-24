@@ -12,7 +12,3 @@ O link público já expira em 30; a transportadora ainda precisa de alguns meses
 Anonimizar 90 dias depois de concluída, sem apagar a entrega.
 
 Alternativas descartadas: apagar a linha, que quebra relatórios; job separado ou cron, mais uma peça para subir.
-
-## Consequência
-
-Não registrada além do contexto.
