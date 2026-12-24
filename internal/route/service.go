@@ -243,9 +243,10 @@ func samePackages(a, b []int64) bool {
 	return slices.Equal(a, b)
 }
 
-// Optimize puts the stops in a short order, starting near start (the
-// driver's position) when it is given. Stops without a map position go to
-// the end, in the order they were.
+// Optimize keeps the finished stops first, in the order they were, and puts
+// the others in a short order, starting near start (the driver's position)
+// when it is given, or else near the last finished stop on the map. Pending
+// stops without a map position go to the end, in the order they were.
 func (s *Service) Optimize(ctx context.Context, driver auth.Claims, start *Point) (Route, error) {
 	var out Route
 	err := s.store.InTx(ctx, func(q Store) error {
@@ -257,11 +258,21 @@ func (s *Service) Optimize(ctx context.Context, driver auth.Claims, start *Point
 		if err != nil {
 			return err
 		}
+		var ids []int64
 		var onMap, offMap []Stop
+		from := start
 		for _, st := range groupStops(items) {
-			if st.location != nil {
+			switch {
+			case finished(st):
+				ids = append(ids, st.items...)
+				// Without the driver's position, the last finished stop is
+				// where they were.
+				if start == nil && st.location != nil {
+					from = st.location
+				}
+			case st.location != nil:
 				onMap = append(onMap, st)
-			} else {
+			default:
 				offMap = append(offMap, st)
 			}
 		}
@@ -269,8 +280,7 @@ func (s *Service) Optimize(ctx context.Context, driver auth.Claims, start *Point
 		for i, st := range onMap {
 			points[i] = *st.location
 		}
-		var ids []int64
-		for _, i := range order(points, start) {
+		for _, i := range order(points, from) {
 			ids = append(ids, onMap[i].items...)
 		}
 		for _, st := range offMap {
@@ -283,6 +293,13 @@ func (s *Service) Optimize(ctx context.Context, driver auth.Claims, start *Point
 		return err
 	})
 	return out, err
+}
+
+// finished says whether every package of the stop was delivered.
+func finished(st Stop) bool {
+	return !slices.ContainsFunc(st.Packages, func(p Package) bool {
+		return p.Status != delivery.StatusDelivered
+	})
 }
 
 func (s *Service) ensure(ctx context.Context, q Store, driver auth.Claims) (store.Route, error) {
