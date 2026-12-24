@@ -32,11 +32,12 @@ Itens 12, 16, 26 e 27: vazamento de informação, dados sensíveis, logs e audit
 - 401, 403 e 429 saem como aviso, com a mensagem `request denied` e o motivo (`missing token`, `invalid token`, `role driver not allowed`, `rate limit login`, `login locked`, `wrong e-mail or password`). Dá para filtrar por eles e criar alertas. Erros 5xx saem como erro, e pânico vem com a pilha.
 - Falha de login leva o IP e uma impressão do e-mail (SHA-256 cortado), nunca o e-mail.
 - O log grava a rota (`/public/tracking/{code}`), não o caminho, e nunca a query string: código de rastreio e a busca do painel (que pode ter o nome do destinatário) ficam de fora. Sem senha, token ou corpo de requisição no log. Testado em `internal/server`.
+- `/auth/refresh` recusado leva o motivo: `missing session` (sem cookie, normal para visitante da página inicial), `invalid session`, `expired session` ou `reused session`. O token nunca vai para o log.
 - WebSocket do painel recusado (token inválido na primeira mensagem) também gera um aviso, `websocket denied`.
 
 **Falta**
 - Auditoria de negócio da edição de entregas (`PATCH`), issue [#49](https://github.com/Victor-Novakoski/rastreia/issues/49). Mudanças de status já ficam em `delivery_events`, com quem fez e quando.
-- Alertas em produção para pico de falhas de login e de 5xx (issue [#48](https://github.com/Victor-Novakoski/rastreia/issues/48)). Antes deles, separar o `/auth/refresh` sem cookie (visitante da página inicial, que é normal) do refresh com token inválido ou reusado: hoje os dois saem como o mesmo aviso (issue [#47](https://github.com/Victor-Novakoski/rastreia/issues/47)).
+- Alertas em produção para pico de falhas de login e de 5xx (issue [#48](https://github.com/Victor-Novakoski/rastreia/issues/48)).
 
 ## 27. LGPD e retenção de dados — ✅
 

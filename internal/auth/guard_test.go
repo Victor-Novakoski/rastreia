@@ -67,6 +67,26 @@ func TestLoginGuard_OldFailuresAreForgotten(t *testing.T) {
 	assert.Zero(t, check("ana@example.com"))
 }
 
+func TestLoginGuard_SweepsStaleEntriesOverTime(t *testing.T) {
+	now := time.Date(2026, 10, 1, 12, 0, 0, 0, time.UTC)
+	g := NewLoginGuard()
+	g.now = func() time.Time { return now }
+	check, fail := guardHelpers(t, g)
+
+	fail("ana@example.com")
+	now = now.Add(10 * time.Minute)
+	fail("bob@example.com")
+	assert.Len(t, g.entries, 2, "recent failures are kept")
+
+	now = now.Add(6 * time.Minute)
+	check("carol@example.com")
+	assert.Len(t, g.entries, 1, "only the stale entry is dropped, even far below the size limit")
+
+	now = now.Add(time.Hour)
+	check("carol@example.com")
+	assert.Empty(t, g.entries)
+}
+
 // Redis keeps time itself, so this test uses short locks and checks ranges.
 func TestRedisGuard(t *testing.T) {
 	client := testredis.New(t)

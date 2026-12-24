@@ -51,6 +51,9 @@ func NewHandler(users UserFinder, tokens *Tokens, guard Guard, sessions *Session
 // for an unknown e-mail takes as long as one with a wrong password.
 var dummyHash, _ = HashPassword("dummy-password-for-timing")
 
+// maxEmailBytes is the longest e-mail an account can have.
+const maxEmailBytes = 254
+
 type loginRequest struct {
 	Email    string `json:"email"`
 	Password string `json:"password"`
@@ -70,6 +73,12 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	email := strings.ToLower(strings.TrimSpace(req.Email))
+	// No account has credentials this long, so they get the usual answer
+	// without costing anything else.
+	if len(email) > maxEmailBytes || len(req.Password) > MaxPasswordBytes {
+		refuseCredentials(w, r, "credentials too long")
+		return
+	}
 	wait, err := h.guard.Check(r.Context(), email)
 	if err != nil {
 		// Without the count there is no brute-force protection, so the
@@ -100,14 +109,20 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 		if err := h.guard.Fail(r.Context(), email); err != nil {
 			slog.Error("login guard", "err", err)
 		}
-		httpx.AddLogAttrs(r.Context(), slog.String("reason", "wrong e-mail or password"), slog.String("email_hash", emailFingerprint(email)))
-		httpx.Error(w, http.StatusUnauthorized, "invalid e-mail or password")
+		refuseCredentials(w, r, "wrong e-mail or password", slog.String("email_hash", emailFingerprint(email)))
 		return
 	}
 	if err := h.guard.Success(r.Context(), email); err != nil {
 		slog.Error("login guard", "err", err)
 	}
 	h.StartSession(w, r, Claims{UserID: user.ID, Role: user.Role, CarrierID: user.CarrierID})
+}
+
+// refuseCredentials is the one answer to a login that does not match; the
+// reason only goes to the log.
+func refuseCredentials(w http.ResponseWriter, r *http.Request, reason string, attrs ...slog.Attr) {
+	httpx.AddLogAttrs(r.Context(), append([]slog.Attr{slog.String("reason", reason)}, attrs...)...)
+	httpx.Error(w, http.StatusUnauthorized, "invalid e-mail or password")
 }
 
 // StartSession opens a session for a user who just proved who they are (a
@@ -139,13 +154,17 @@ func (h *Handler) Refresh(w http.ResponseWriter, r *http.Request) {
 	if h.originRefused(w, r, true) {
 		return
 	}
+	// The log tells these cases apart: a visitor without a cookie is normal,
+	// the others are worth watching. The token itself is never logged.
 	c, err := r.Cookie(RefreshCookie)
 	if err != nil {
+		httpx.AddLogAttrs(r.Context(), slog.String("reason", "missing session"))
 		httpx.Error(w, http.StatusUnauthorized, "missing session")
 		return
 	}
 	claims, refresh, err := h.sessions.Rotate(r.Context(), c.Value)
 	if errors.Is(err, ErrInvalidSession) {
+		httpx.AddLogAttrs(r.Context(), slog.String("reason", sessionReason(err)))
 		h.clearCookie(w)
 		httpx.Error(w, http.StatusUnauthorized, "invalid session")
 		return
@@ -155,6 +174,17 @@ func (h *Handler) Refresh(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.respondWithTokens(w, claims, refresh)
+}
+
+func sessionReason(err error) string {
+	switch {
+	case errors.Is(err, errExpiredSession):
+		return "expired session"
+	case errors.Is(err, errReusedSession):
+		return "reused session"
+	default:
+		return "invalid session"
+	}
 }
 
 // Logout revokes the session and clears the cookie. It always answers 204,
