@@ -276,7 +276,7 @@ O registro completo, uma decisão por arquivo com as alternativas descartadas, e
 
 ## Próximos passos
 
-O deploy: front estático, API e worker em containers atrás de HTTPS, banco sem acesso de fora e segredos fora de arquivo. Sem custo de hospedagem. O que falta está nas [issues](https://github.com/Victor-Novakoski/rastreia/issues).
+O deploy, sem custo de hospedagem: o plano e o passo a passo estão em [docs/DEPLOY.md](docs/DEPLOY.md). O que falta está nas [issues](https://github.com/Victor-Novakoski/rastreia/issues).
 
 ## Licença
 

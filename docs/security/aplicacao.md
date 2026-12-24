@@ -61,7 +61,7 @@ Não há upload hoje. Se o comprovante de entrega com foto entrar (hoje fora da 
 - Para o ViaCEP e o Nominatim só vão CEP, rua, número, cidade e UF, nunca o nome, o telefone ou o e-mail do destinatário. O Nominatim é chamado no máximo uma vez por segundo, como pede a política de uso dele.
 - O access token fica em memória, não em `localStorage`; o refresh token está num cookie `HttpOnly`. Um XSS não leva a sessão embora.
 
-**Deploy (issue [#45](https://github.com/Victor-Novakoski/rastreia/issues/45)):** `frame-ancestors` não funciona em `<meta>`, então o host do front precisa mandar `Content-Security-Policy: frame-ancestors 'none'` (ou `X-Frame-Options: DENY`) no cabeçalho.
+`frame-ancestors` não funciona em `<meta>`: com `WEB_DIR`, a API serve o front e manda `Content-Security-Policy: frame-ancestors 'none'` e `X-Frame-Options: DENY` no cabeçalho (`internal/server/web.go`, com testes). Se o front for para outro host, ele precisa mandar o mesmo.
 
 ## 21. Headers de segurança — ✅
 

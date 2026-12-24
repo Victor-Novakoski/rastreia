@@ -7,6 +7,7 @@ Fluxo completo no diagrama de [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md#
 - `delivery_events` é o outbox: o relay da API lê com `FOR UPDATE SKIP LOCKED`, publica com confirmação do RabbitMQ e só então marca `published_at`.
 - Pelo menos uma vez, sem deduplicar no worker.
 - Cada canal tem fila própria com `.retry` (TTL de 30 s) e `.dead` (depois de 5 tentativas, contadas no `x-death`; mensagem inválida vai direto).
+- `NewWorkerFromConfig` monta o worker para o `cmd/worker` e para a API com `EMBED_WORKER`. `EMAIL_ENABLED=false` esvazia a fila de e-mail sem enviar.
 - Aviso com mais de 1 hora é descartado no relay e no worker.
 - O e-mail não lê o banco (a mensagem leva nome e e-mail). O push lê `push_subscriptions`, por isso o worker recebe `DATABASE_URL` quando tem as chaves VAPID. Sem as chaves, o worker esvazia a fila de push.
 - Endpoint de push (`internal/push`) só `https`, sem porta nem usuário, com host na lista fechada dos serviços dos navegadores: é a defesa contra SSRF. No máximo 10 navegadores por entrega; inscrições somem quando a entrega é entregue ou o serviço responde 404/410.
