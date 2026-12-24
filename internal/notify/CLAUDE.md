@@ -7,6 +7,8 @@ Fluxo completo no diagrama de [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md#
 - `delivery_events` é o outbox: o relay da API lê com `FOR UPDATE SKIP LOCKED`, publica com confirmação do RabbitMQ e só então marca `published_at`.
 - Pelo menos uma vez, sem deduplicar no worker.
 - Cada canal tem fila própria com `.retry` (TTL de 30 s) e `.dead` (depois de 5 tentativas, contadas no `x-death`; mensagem inválida vai direto).
+- A `.dead` guarda a mensagem por 7 dias (ela leva nome e e-mail). O RabbitMQ não muda argumentos de fila existente: ao mudar um argumento, apague a fila uma vez (em desenvolvimento, `docker compose down`).
+- Erro de envio vai para o log e para o `x-error`: o `smtp.go` devolve só motivo, código SMTP e se é temporário, nunca o endereço nem a resposta do servidor.
 - Aviso com mais de 1 hora é descartado no relay e no worker.
 - O e-mail não lê o banco (a mensagem leva nome e e-mail). O push lê `push_subscriptions`, por isso o worker recebe `DATABASE_URL` quando tem as chaves VAPID. Sem as chaves, o worker esvazia a fila de push.
 - Endpoint de push (`internal/push`) só `https`, sem porta nem usuário, com host na lista fechada dos serviços dos navegadores: é a defesa contra SSRF. No máximo 10 navegadores por entrega; inscrições somem quando a entrega é entregue ou o serviço responde 404/410.
