@@ -31,8 +31,8 @@ Itens 12, 16, 26 e 27: vazamento de informação, dados sensíveis, logs e audit
 - Todo log sai em JSON pelo `slog`, com uma linha por requisição (`internal/server/log.go`): método, rota, status, duração, IP, request ID e, nas rotas autenticadas, quem fez (`user_id` e `carrier_id`).
 - 401, 403 e 429 saem como aviso, com a mensagem `request denied` e o motivo (`missing token`, `invalid token`, `role driver not allowed`, `rate limit login`, `login locked`, `wrong e-mail or password`). Dá para filtrar por eles e criar alertas. Erros 5xx saem como erro, e pânico vem com a pilha.
 - Falha de login leva o IP e uma impressão do e-mail (SHA-256 cortado), nunca o e-mail.
-- O log grava a rota (`/public/tracking/{code}`), não o caminho, e nunca a query string: código de rastreio e a busca do painel (que pode ter o nome do destinatário) ficam de fora. Sem senha, token ou corpo de requisição no log. Testado em `internal/server`.
 - Falha no envio de e-mail registra o motivo e o código SMTP, sem o endereço nem a resposta do servidor de e-mail. Testado em `internal/notify`.
+- O log grava a rota (`/public/tracking/{code}`), não o caminho, e nunca a query string: código de rastreio e a busca do painel (que pode ter o nome do destinatário) ficam de fora. Sem senha, token ou corpo de requisição no log. Testado em `internal/server`.
 - WebSocket do painel recusado (token inválido na primeira mensagem) também gera um aviso, `websocket denied`.
 
 **Falta**
