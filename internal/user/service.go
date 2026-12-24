@@ -175,22 +175,26 @@ func (s *Service) ListDrivers(ctx context.Context, carrierID int64) ([]User, err
 }
 
 // EnsureDemoCarrier creates a demo carrier run by the given account when no
-// user has that e-mail yet, so a fresh database can be logged into.
-func (s *Service) EnsureDemoCarrier(ctx context.Context, in CreateInput) error {
-	_, err := s.store.GetUserByEmail(ctx, normalizeEmail(in.Email))
+// user has that e-mail yet, so a fresh database can be logged into. created
+// is true only for the call that made the account, which gets it in owner.
+func (s *Service) EnsureDemoCarrier(ctx context.Context, in CreateInput) (owner User, created bool, err error) {
+	_, err = s.store.GetUserByEmail(ctx, normalizeEmail(in.Email))
 	if err == nil {
-		return nil
+		return User{}, false, nil
 	}
 	if !errors.Is(err, pgx.ErrNoRows) {
-		return err
+		return User{}, false, err
 	}
 	// The password comes from configuration, which already refuses the
 	// development default in production, so only the length rule applies.
-	_, err = s.signUp(ctx, SignUpInput{CarrierName: DemoCarrier, CreateInput: in}, false)
+	owner, err = s.signUp(ctx, SignUpInput{CarrierName: DemoCarrier, CreateInput: in}, false)
 	if errors.Is(err, apperr.ErrConflict) {
-		return nil // another instance, starting at the same time, created it
+		return User{}, false, nil // another instance, starting at the same time, created it
 	}
-	return err
+	if err != nil {
+		return User{}, false, err
+	}
+	return owner, true, nil
 }
 
 // validate normalizes and checks the fields shared by every account. strict

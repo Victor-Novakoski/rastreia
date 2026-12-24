@@ -17,6 +17,7 @@ import (
 	"github.com/Victor-Novakoski/rastreia/internal/config"
 	"github.com/Victor-Novakoski/rastreia/internal/database"
 	"github.com/Victor-Novakoski/rastreia/internal/delivery"
+	"github.com/Victor-Novakoski/rastreia/internal/demo"
 	"github.com/Victor-Novakoski/rastreia/internal/notify"
 	"github.com/Victor-Novakoski/rastreia/internal/push"
 	"github.com/Victor-Novakoski/rastreia/internal/realtime"
@@ -93,11 +94,17 @@ func run() error {
 	}
 
 	if cfg.AdminEmail != "" {
-		err := users.EnsureDemoCarrier(ctx, user.CreateInput{
+		owner, created, err := users.EnsureDemoCarrier(ctx, user.CreateInput{
 			Name: cfg.AdminName, Email: cfg.AdminEmail, Password: cfg.AdminPassword,
 		})
 		if err != nil {
 			return err
+		}
+		// The sample data is a convenience: without it the API still serves.
+		if created {
+			if err := demo.Seed(ctx, pool, owner.CarrierID, owner.ID); err != nil {
+				slog.Error("demo seed", "err", err)
+			}
 		}
 	}
 
