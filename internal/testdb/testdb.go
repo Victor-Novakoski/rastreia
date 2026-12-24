@@ -57,7 +57,7 @@ func New(t *testing.T) *pgxpool.Pool {
 	if err := database.Migrate(u.String()); err != nil {
 		t.Fatal(err)
 	}
-	pool, err := database.Connect(ctx, u.String())
+	pool, err := database.Connect(ctx, u.String(), 0)
 	if err != nil {
 		t.Fatal(err)
 	}

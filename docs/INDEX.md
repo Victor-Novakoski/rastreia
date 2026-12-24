@@ -7,6 +7,7 @@ Abra só o que a tarefa pede. Regras gerais, comandos e git estão no [CLAUDE.md
 | [PRD.md](PRD.md) | for criar ou mudar uma funcionalidade e precisar saber se ela cabe no produto, quem usa e o que está fora de escopo |
 | [DESIGN.md](DESIGN.md) | for criar uma rota (formato de erro, paginação, nomes) ou uma tela (paleta, tipografia, componentes, status) |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | precisar entender como API, worker, Redis, RabbitMQ e front se ligam antes de mexer em mais de uma peça |
+| [DEPLOY.md](DEPLOY.md) | for publicar, trocar de provedor ou mexer nas variáveis de produção |
 | [SECURITY.md](SECURITY.md) (resumo) e [security/](security/) (por tema: autenticação, aplicação, dados, infraestrutura) | mexer em autenticação, dados pessoais, rate limit, CORS, CSP, log ou deploy, ou revisar se um risco já foi tratado |
 | [decisoes/](decisoes/) | quiser saber por que algo é como é, ou antes de trocar uma biblioteca ou um desenho já escolhido |
 | [api/openapi.yaml](../api/openapi.yaml) | criar ou mudar uma rota (atualize no mesmo commit) |

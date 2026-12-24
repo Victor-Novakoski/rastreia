@@ -26,6 +26,18 @@ type Config struct {
 	// enable it behind a proxy that sets that header, or clients can fake
 	// their IP and dodge the rate limit.
 	TrustProxy bool `mapstructure:"TRUST_PROXY"`
+	// ClientIPHeader names the header where the proxy puts the client IP,
+	// when it is not X-Forwarded-For (e.g. CF-Connecting-IP). It needs
+	// TrustProxy, and a proxy that always overwrites that header.
+	ClientIPHeader string `mapstructure:"CLIENT_IP_HEADER"`
+	// DBMaxConns caps the connection pool; zero keeps the default.
+	DBMaxConns int32 `mapstructure:"DB_MAX_CONNS"`
+	// WebDir is the front's build. When set, the API serves it on the same
+	// origin, for hosts where both share one service.
+	WebDir string `mapstructure:"WEB_DIR"`
+	// EmbedWorker runs the notification worker inside the API, for hosts
+	// without background workers. The worker's own settings apply.
+	EmbedWorker bool `mapstructure:"EMBED_WORKER"`
 	// RedisURL (redis://...) shares live updates, rate limits and login
 	// lockouts between API instances. Empty keeps them in memory.
 	RedisURL string `mapstructure:"REDIS_URL"`
@@ -73,7 +85,9 @@ func Load() (Config, error) {
 	v.SetDefault("CORS_ORIGINS", "http://localhost:5173")
 	v.SetDefault("TRUST_PROXY", false)
 	v.SetDefault("RETENTION_DAYS", 90)
-	for _, key := range []string{"DATABASE_URL", "JWT_SECRET", "ADMIN_EMAIL", "ADMIN_PASSWORD", "REDIS_URL", "RABBITMQ_URL", "VAPID_PUBLIC_KEY"} {
+	v.SetDefault("DB_MAX_CONNS", 0)
+	v.SetDefault("EMBED_WORKER", false)
+	for _, key := range []string{"DATABASE_URL", "JWT_SECRET", "ADMIN_EMAIL", "ADMIN_PASSWORD", "REDIS_URL", "RABBITMQ_URL", "VAPID_PUBLIC_KEY", "CLIENT_IP_HEADER", "WEB_DIR"} {
 		_ = v.BindEnv(key)
 	}
 	v.AutomaticEnv()
@@ -102,6 +116,15 @@ func (c Config) validate() error {
 	}
 	if c.RetentionDays < 31 {
 		errs = append(errs, errors.New("RETENTION_DAYS must be at least 31, after the public link expires"))
+	}
+	if c.DBMaxConns < 0 {
+		errs = append(errs, errors.New("DB_MAX_CONNS must not be negative"))
+	}
+	if c.ClientIPHeader != "" && !c.TrustProxy {
+		errs = append(errs, errors.New("CLIENT_IP_HEADER needs TRUST_PROXY=true"))
+	}
+	if c.EmbedWorker && c.RabbitMQURL == "" {
+		errs = append(errs, errors.New("EMBED_WORKER needs RABBITMQ_URL"))
 	}
 	if c.IsProduction() {
 		if c.JWTSecret == devJWTSecret {

@@ -69,4 +69,4 @@ docs/                 esta documentação
 
 ## Deploy
 
-Front estático; API e worker em containers atrás de HTTPS; PostgreSQL sem acesso de fora; segredos fora de arquivo. Sem custo de hospedagem ([decisão 097](decisoes/097-deploy-sem-custo-de-hospedagem.md)). O que falta está nas [issues](https://github.com/Victor-Novakoski/rastreia/issues).
+Sem custo de hospedagem ([decisão 097](decisoes/097-deploy-sem-custo-de-hospedagem.md)). As peças podem ir separadas (estágio `prod` da imagem, com `/api` e `/worker`) ou num serviço só (estágio `site`): com `WEB_DIR` a API serve o build do front na mesma origem, e com `EMBED_WORKER` roda o worker no mesmo processo. O plano escolhido e o passo a passo estão em [DEPLOY.md](DEPLOY.md).

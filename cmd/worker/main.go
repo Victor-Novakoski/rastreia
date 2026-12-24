@@ -11,11 +11,11 @@ import (
 	"syscall"
 
 	"github.com/SherClockHolmes/webpush-go"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/Victor-Novakoski/rastreia/internal/config"
 	"github.com/Victor-Novakoski/rastreia/internal/database"
 	"github.com/Victor-Novakoski/rastreia/internal/notify"
-	"github.com/Victor-Novakoski/rastreia/internal/store"
 )
 
 func main() {
@@ -43,23 +43,12 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	mailer := notify.NewSMTP(notify.SMTPConfig{
-		Host: cfg.SMTPHost, Port: cfg.SMTPPort,
-		Username: cfg.SMTPUsername, Password: cfg.SMTPPassword,
-		From: cfg.SMTPFrom, TLS: cfg.SMTPTLS,
-	})
-	consumers := []notify.Consumer{notify.EmailConsumer(mailer, cfg.TrackingURL)}
+	var pool *pgxpool.Pool
 	if cfg.PushEnabled() {
-		pool, err := database.Connect(ctx, cfg.DatabaseURL)
-		if err != nil {
+		if pool, err = database.Connect(ctx, cfg.DatabaseURL, cfg.DBMaxConns); err != nil {
 			return err
 		}
 		defer pool.Close()
-		consumers = append(consumers, notify.PushConsumer(store.New(pool), notify.WebPush(notify.VAPID{
-			PublicKey: cfg.VAPIDPublicKey, PrivateKey: cfg.VAPIDPrivateKey, Subject: cfg.VAPIDSubject,
-		}), cfg.TrackingURL))
-	} else {
-		consumers = append(consumers, notify.DiscardConsumer(notify.PushQueue))
 	}
-	return notify.NewWorker(cfg.RabbitMQURL, consumers...).Run(ctx)
+	return notify.NewWorkerFromConfig(cfg, pool).Run(ctx)
 }

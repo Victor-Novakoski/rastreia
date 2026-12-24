@@ -159,7 +159,7 @@ func TestTrustedProxy_UsesRightmostForwardedFor(t *testing.T) {
 	assert.Equal(t, http.StatusTooManyRequests, rec.Code, "forged leftmost entries do not reset the limit")
 }
 
-func TestLastForwardedFor(t *testing.T) {
+func TestLastIP(t *testing.T) {
 	cases := map[string]string{
 		"":                      "",
 		"203.0.113.1":           "203.0.113.1",
@@ -172,6 +172,14 @@ func TestLastForwardedFor(t *testing.T) {
 		if header != "" {
 			req.Header.Set("X-Forwarded-For", header)
 		}
-		assert.Equal(t, want, lastForwardedFor(req), header)
+		assert.Equal(t, want, lastIP(req.Header.Values("X-Forwarded-For")), header)
 	}
+}
+
+func TestTrustedProxy_ReadsTheConfiguredHeader(t *testing.T) {
+	h := newTestServer(Options{RateLimit: 1, TrustProxy: true, ClientIPHeader: "CF-Connecting-IP"})
+	require.Equal(t, http.StatusOK, get(h, "/health", map[string]string{"CF-Connecting-IP": "198.51.100.1", "X-Forwarded-For": "10.0.0.1"}).Code)
+	assert.Equal(t, http.StatusOK, get(h, "/health", map[string]string{"CF-Connecting-IP": "198.51.100.2", "X-Forwarded-For": "10.0.0.1"}).Code)
+	rec := get(h, "/health", map[string]string{"CF-Connecting-IP": "198.51.100.1", "X-Forwarded-For": "10.0.0.2"})
+	assert.Equal(t, http.StatusTooManyRequests, rec.Code, "X-Forwarded-For is ignored when another header is named")
 }

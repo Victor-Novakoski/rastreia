@@ -31,7 +31,7 @@ Situação revisada em 08/10/2026, ao fim da etapa 6.7 (acabamento e revisão ge
 | 19 | CORS | ✅ | — | Regra do navegador que diz quais sites podem chamar a API. |
 | 20 | XSS | ✅ | — | Script injetado num dado (ex.: no nome) que roda no navegador de quem abre a página. |
 | 21 | Headers de segurança | ✅ | — | Cabeçalhos HTTP que mandam o navegador se proteger (ex.: não abrir a página dentro de iframe, só usar HTTPS). |
-| 22 | Timeouts e negação de serviço | 🟡 | Deploy | Conexões lentas ou requisições enormes que prendem o servidor e derrubam a API. |
+| 22 | Timeouts e negação de serviço | ✅ | — | Conexões lentas ou requisições enormes que prendem o servidor e derrubam a API. |
 | 23 | Falsificação de IP | ✅ | — | Cliente mente o IP pelo cabeçalho X-Forwarded-For para escapar do rate limit. |
 | 24 | Enumeração de e-mails | ✅ | — | Descobrir quais e-mails têm conta pela mensagem ou pelo tempo de resposta do login. |
 | 25 | Banco de dados exposto | 🟡 | Deploy | Banco acessível pela rede ou pela internet, sem precisar passar pela API. |
