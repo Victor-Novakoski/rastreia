@@ -199,7 +199,7 @@ function History({ id }: { id: number }) {
   const { api } = useAuth()
   const events = useQuery({ queryKey: ['events', id], queryFn: ({ signal }) => listEvents(api, id, signal) })
   if (events.isPending) return <Loading label="Carregando histórico" />
-  if (events.isError) return <LoadError error={events.error} onRetry={() => void events.refetch()} />
+  if (events.isLoadingError) return <LoadError error={events.error} onRetry={() => void events.refetch()} />
   return (
     <ol className="mt-2 flex flex-col gap-3">
       {[...events.data].reverse().map((ev) => (

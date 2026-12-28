@@ -36,6 +36,9 @@ func TestValidate(t *testing.T) {
 		"http origin in prod":  func(c *Config) { c.CORSOrigins = "http://rastreia.dev" },
 		"no token ttl":         func(c *Config) { c.JWTTTL = 0 },
 		"session shorter":      func(c *Config) { c.RefreshTTL = c.JWTTTL },
+		"negative pool":        func(c *Config) { c.DBMaxConns = -1 },
+		"header without proxy": func(c *Config) { c.ClientIPHeader = "CF-Connecting-IP" },
+		"worker without queue": func(c *Config) { c.EmbedWorker = true },
 	}
 	for name, mutate := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -58,4 +61,11 @@ func TestValidate_DevAllowsDefaults(t *testing.T) {
 func TestAllowedOrigins(t *testing.T) {
 	assert.Equal(t, []string{"https://a.dev", "https://b.dev"}, Config{CORSOrigins: " https://a.dev, ,https://b.dev "}.AllowedOrigins())
 	assert.Nil(t, Config{}.AllowedOrigins())
+}
+
+func TestValidateWorker_WithoutEmailNeedsNoSMTP(t *testing.T) {
+	w := Worker{AppEnv: "production", RabbitMQURL: "amqps://broker", TrackingURL: "https://rastreia.dev/rastreio"}
+	assert.NoError(t, w.validate())
+	w.EmailEnabled = true
+	assert.ErrorContains(t, w.validate(), "SMTP_TLS")
 }
