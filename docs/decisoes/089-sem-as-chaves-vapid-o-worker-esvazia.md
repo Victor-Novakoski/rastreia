@@ -10,7 +10,3 @@ A exchange manda todo evento para as duas filas; sem quem consumisse, a fila de 
 ## Decisão
 
 Sem as chaves VAPID, o worker esvazia a fila de push.
-
-## Consequência
-
-Não registrada além do contexto.

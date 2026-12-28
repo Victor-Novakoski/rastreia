@@ -10,7 +10,3 @@ Não exige instalar o sqlc (que precisa de cgo) na máquina; a versão fica fixa
 ## Decisão
 
 sqlc pela imagem Docker oficial (`make sqlc`).
-
-## Consequência
-
-Não registrada além do contexto.

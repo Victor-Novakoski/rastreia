@@ -10,7 +10,3 @@ Um pino velho num endereço novo leva o motorista ao lugar errado; sem pino a pa
 ## Decisão
 
 Mudar o endereço sem mandar coordenadas apaga as antigas.
-
-## Consequência
-
-Não registrada além do contexto.

@@ -12,7 +12,3 @@ O CEP preenche o resto, a rota agrupa pelo endereço e a etiqueta sai certa; `ad
 Endereço em colunas (CEP, rua, número...) e `address` montado pela API.
 
 Alternativas descartadas: JSON numa coluna, que o sqlc e as queries tratam pior; tabela de endereços, sem reuso que justifique.
-
-## Consequência
-
-Não registrada além do contexto.

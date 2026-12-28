@@ -12,7 +12,3 @@ Página pública abre rápido em rede ruim e não depende de CDN externa, o que 
 Fonte do sistema e ícones SVG próprios.
 
 Alternativas descartadas: Inter via Google Fonts, lucide-react.
-
-## Consequência
-
-Não registrada além do contexto.

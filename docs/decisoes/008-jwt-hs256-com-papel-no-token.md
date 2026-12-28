@@ -5,14 +5,8 @@
 
 ## Contexto
 
-Simples para a etapa 1. Na etapa 3 passou a durar 15 min, com refresh rotativo
+Simples para a etapa 1. Na etapa 3 passou a durar 15 min, com refresh rotativo ([SECURITY.md](../SECURITY.md) #14).
 
 ## Decisão
 
 JWT HS256 com papel no token.
-
-Alternativas descartadas: [SECURITY.md](../SECURITY.md.
-
-## Consequência
-
-#14).

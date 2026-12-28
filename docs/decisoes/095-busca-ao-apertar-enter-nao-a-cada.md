@@ -12,7 +12,3 @@ Uma chamada por busca; apagar o campo volta para a lista inteira na hora.
 Busca ao apertar Enter, não a cada tecla.
 
 Alternativas descartadas: busca com debounce, que dispara chamadas no meio da digitação.
-
-## Consequência
-
-Não registrada além do contexto.

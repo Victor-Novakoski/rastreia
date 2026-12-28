@@ -10,7 +10,3 @@ Legível por telefone e impossível de adivinhar a partir de outro código; o id
 ## Decisão
 
 Código de rastreio aleatório (`RS` + 10 caracteres sem 0/O/1/I).
-
-## Consequência
-
-Não registrada além do contexto.

@@ -12,7 +12,3 @@ Lista, detalhe e formulários compartilham dados e precisam invalidar o cache de
 TanStack Query no painel.
 
 Alternativas descartadas: fetch com useEffect.
-
-## Consequência
-
-Não registrada além do contexto.

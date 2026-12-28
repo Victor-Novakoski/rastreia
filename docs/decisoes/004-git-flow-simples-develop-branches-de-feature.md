@@ -12,7 +12,3 @@ Push direto bloqueado em `main` e `develop`; branch apagada automaticamente no m
 Git flow simples: `develop` + branches de feature, PR obrigatório.
 
 Alternativas descartadas: push direto na main.
-
-## Consequência
-
-Não registrada além do contexto.

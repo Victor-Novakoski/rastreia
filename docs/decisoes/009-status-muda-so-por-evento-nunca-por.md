@@ -10,7 +10,3 @@ Garante histórico completo para o rastreio público e auditoria.
 ## Decisão
 
 Status muda só por evento, nunca por PATCH.
-
-## Consequência
-
-Não registrada além do contexto.

@@ -10,7 +10,3 @@ Segue a convenção `/public/...` do [DESIGN.md](../DESIGN.md); código malforma
 ## Decisão
 
 Rota pública em `/public/tracking/{code}`.
-
-## Consequência
-
-Não registrada além do contexto.

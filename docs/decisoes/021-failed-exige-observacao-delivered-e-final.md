@@ -10,7 +10,3 @@ O motivo da falha é o que a transportadora precisa para agir; voltar de `delive
 ## Decisão
 
 `failed` exige observação; `delivered` é final.
-
-## Consequência
-
-Não registrada além do contexto.

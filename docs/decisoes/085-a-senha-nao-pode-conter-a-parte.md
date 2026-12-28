@@ -10,7 +10,3 @@
 ## Decisão
 
 A senha não pode conter a parte do e-mail antes do `@` (com 4 letras ou mais).
-
-## Consequência
-
-Não registrada além do contexto.

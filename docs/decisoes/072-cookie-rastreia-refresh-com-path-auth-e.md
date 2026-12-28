@@ -12,7 +12,3 @@ O cookie só vai para as rotas de sessão, e o `Origin` fecha o CSRF. Exige fron
 Cookie `rastreia_refresh` com `Path=/auth` e `SameSite=Strict`, mais checagem de `Origin`.
 
 Alternativas descartadas: prefixo `__Host-`, que obriga `Path=/`.
-
-## Consequência
-
-Não registrada além do contexto.

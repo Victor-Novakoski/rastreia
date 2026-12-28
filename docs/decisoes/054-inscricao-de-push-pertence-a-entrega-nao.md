@@ -10,7 +10,3 @@ O destinatário não tem conta; quem tem o código pode pedir aviso, como já po
 ## Decisão
 
 Inscrição de push pertence à entrega, não a uma pessoa.
-
-## Consequência
-
-Não registrada além do contexto.

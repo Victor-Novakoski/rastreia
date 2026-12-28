@@ -12,7 +12,3 @@ Uma conexão no Redis por instância, não uma por navegador.
 Uma inscrição por padrão (`PSUBSCRIBE rastreia:live:*`) por instância, que repassa para o broker em memória.
 
 Alternativas descartadas: um `SUBSCRIBE` por WebSocket.
-
-## Consequência
-
-Não registrada além do contexto.

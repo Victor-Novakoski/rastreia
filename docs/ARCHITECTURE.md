@@ -55,7 +55,23 @@ em cada fila, se o envio falha:
   <fila>.dead    depois de 5 tentativas, ou na hora para mensagem inválida
 ```
 
-`delivery_events` é ao mesmo tempo o histórico do rastreio e o outbox: nenhuma troca de status fica sem notificação, mesmo com o RabbitMQ fora do ar por um tempo. A entrega é pelo menos uma vez.
+`delivery_events` é ao mesmo tempo o histórico do rastreio e o outbox: a troca de status e o aviso pendente são gravados juntos, e uma queda do RabbitMQ, do worker ou da API não perde o aviso. De propósito, aviso com mais de 1 hora é descartado, no relay e no worker ([decisão 088](decisoes/088-aviso-com-mais-de-1-hora-e.md)); e o envio que falha 5 vezes vai para a fila de falhas. A entrega é pelo menos uma vez.
+
+## Banco de dados
+
+PostgreSQL, com o esquema nas migrations de [internal/database/migrations](../internal/database/migrations/).
+
+| Tabela | O que guarda |
+| --- | --- |
+| `carriers` | as transportadoras (tenants) |
+| `users` | responsáveis e motoristas, com o papel e a transportadora |
+| `deliveries` | destinatário, endereço, status, motorista e código de rastreio |
+| `delivery_events` | histórico de status e outbox das notificações |
+| `idempotency_keys` | chaves que evitam criar a mesma entrega duas vezes |
+| `refresh_tokens` | hash dos tokens de sessão, por família |
+| `push_subscriptions` | navegadores que pediram aviso de uma entrega |
+| `routes` | a rota de um motorista em um dia |
+| `route_items` | os pacotes da rota, na ordem |
 
 ## Pastas
 

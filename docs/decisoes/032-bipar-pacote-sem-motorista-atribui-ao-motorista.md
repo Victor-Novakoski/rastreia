@@ -10,7 +10,3 @@ Na base o motorista pega os pacotes da pilha; esperar a transportadora atribuir 
 ## Decisão
 
 Bipar pacote sem motorista atribui ao motorista que bipou.
-
-## Consequência
-
-Não registrada além do contexto.

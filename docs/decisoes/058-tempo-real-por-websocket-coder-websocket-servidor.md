@@ -12,7 +12,3 @@ O rastreio público recebe o mesmo corpo do `GET`, então a página não refaz a
 Tempo real por WebSocket (`coder/websocket`), servidor só envia.
 
 Alternativas descartadas: SSE, que serviria e é mais simples, mas o PRD pede WebSocket; polling.
-
-## Consequência
-
-Não registrada além do contexto.

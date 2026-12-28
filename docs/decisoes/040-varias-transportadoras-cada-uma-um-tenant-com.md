@@ -12,7 +12,3 @@ O "admin" único não fazia sentido como produto; com o tenant, uma transportado
 Várias transportadoras, cada uma um tenant, com `carrier_id` em usuários e entregas.
 
 Alternativas descartadas: banco ou schema por transportadora, pesado demais para o tamanho do projeto; Row Level Security do Postgres, que esconde a regra fora do código e complica os testes.
-
-## Consequência
-
-Não registrada além do contexto.

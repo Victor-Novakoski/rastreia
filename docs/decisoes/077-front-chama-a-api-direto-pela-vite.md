@@ -12,7 +12,3 @@ O CORS já aceita `http://localhost:5173`; em produção o front fica na CDN e a
 Front chama a API direto pela `VITE_API_URL`.
 
 Alternativas descartadas: proxy do Vite.
-
-## Consequência
-
-Não registrada além do contexto.

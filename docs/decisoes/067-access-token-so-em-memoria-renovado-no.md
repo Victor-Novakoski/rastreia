@@ -12,7 +12,3 @@ Recarregar a página chama `/auth/refresh` com o cookie; um 401 renova uma vez e
 Access token só em memória, renovado no 401.
 
 Alternativas descartadas: `localStorage`, que o XSS lê; renovar por timer.
-
-## Consequência
-
-Não registrada além do contexto.

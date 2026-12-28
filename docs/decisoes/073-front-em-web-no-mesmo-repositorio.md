@@ -12,7 +12,3 @@ Um PR muda API e tela juntos, e a CI confere os dois.
 Front em `web/`, no mesmo repositório.
 
 Alternativas descartadas: repositório separado.
-
-## Consequência
-
-Não registrada além do contexto.

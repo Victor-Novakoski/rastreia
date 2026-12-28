@@ -10,7 +10,3 @@ O histórico começa na criação, com quem criou; entregas antigas ganharam um 
 ## Decisão
 
 Criar entrega já grava o evento `pending`.
-
-## Consequência
-
-Não registrada além do contexto.

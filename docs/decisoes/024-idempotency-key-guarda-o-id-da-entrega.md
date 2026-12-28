@@ -12,7 +12,3 @@ O reenvio devolve a entrega como está agora; mais simples que guardar o corpo, 
 `Idempotency-Key` guarda o id da entrega, não a resposta.
 
 Alternativas descartadas: guardar status + corpo da resposta.
-
-## Consequência
-
-Não registrada além do contexto.

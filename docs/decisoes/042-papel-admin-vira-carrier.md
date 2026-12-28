@@ -10,7 +10,3 @@ O nome bate com o produto; a migration converte os usuários antigos, e tokens a
 ## Decisão
 
 Papel `admin` vira `carrier`.
-
-## Consequência
-
-Não registrada além do contexto.

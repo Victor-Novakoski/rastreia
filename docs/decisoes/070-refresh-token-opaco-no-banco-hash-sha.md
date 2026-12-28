@@ -12,7 +12,3 @@ Dá para revogar (logout, reuso) e o banco vazado não entrega tokens usáveis; 
 Refresh token opaco no banco (hash SHA-256), com rotação e família.
 
 Alternativas descartadas: refresh em JWT, sem estado: não dá para revogar.
-
-## Consequência
-
-Não registrada além do contexto.

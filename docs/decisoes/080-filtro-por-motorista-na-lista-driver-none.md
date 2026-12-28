@@ -10,7 +10,3 @@
 ## Decisão
 
 Filtro por motorista na lista (`driver=none` ou o id), somando com o status e a busca.
-
-## Consequência
-
-Não registrada além do contexto.

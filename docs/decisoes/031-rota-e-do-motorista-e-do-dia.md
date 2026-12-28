@@ -12,7 +12,3 @@
 Rota é do motorista e do dia (fuso de São Paulo), montada ao bipar.
 
 Alternativas descartadas: rota montada pela transportadora, que exige tela de despacho.
-
-## Consequência
-
-Não registrada além do contexto.

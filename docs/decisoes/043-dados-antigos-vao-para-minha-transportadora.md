@@ -10,7 +10,3 @@ A migration cria uma transportadora só se já existirem usuários ou entregas, 
 ## Decisão
 
 Dados antigos vão para "Minha transportadora".
-
-## Consequência
-
-Não registrada além do contexto.

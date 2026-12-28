@@ -10,7 +10,3 @@ Nova tentativa é comum em entrega; criar outra entrega quebraria o histórico e
 ## Decisão
 
 `failed` pode voltar para `in_transit`.
-
-## Consequência
-
-Não registrada além do contexto.

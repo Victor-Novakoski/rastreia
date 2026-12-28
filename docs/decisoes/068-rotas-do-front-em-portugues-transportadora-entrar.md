@@ -10,7 +10,3 @@ São as URLs que o usuário vê; cada público tem a própria porta de entrada. 
 ## Decisão
 
 Rotas do front em português: `/`, `/transportadora/entrar`, `/transportadora/cadastro`, `/transportadora` (visão geral, `entregas`, `entregas/nova`, `entregas/:id`, `entregas/:id/etiqueta`, `motoristas`), `/motorista/entrar`, `/motorista` (`rota`, `entregas/:id`), `/rastreio` e `/rastreio/:código`.
-
-## Consequência
-
-Não registrada além do contexto.

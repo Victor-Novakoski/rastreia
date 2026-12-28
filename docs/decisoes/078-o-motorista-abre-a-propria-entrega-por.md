@@ -12,7 +12,3 @@ O app achava a entrega entre as 100 da lista e uma entrega antiga em aberto sumi
 O motorista abre a própria entrega por `GET /deliveries/{id}`.
 
 Alternativas descartadas: rota nova `/me/deliveries/{id}`, que repetiria o handler.
-
-## Consequência
-
-Não registrada além do contexto.

@@ -12,7 +12,3 @@ O navegador não manda `Authorization` no WebSocket, e token na URL vai parar em
 Token do painel na primeira mensagem do WebSocket, não na URL.
 
 Alternativas descartadas: cookie, que exigiria mais checagem de CSRF; subprotocolo.
-
-## Consequência
-
-Não registrada além do contexto.

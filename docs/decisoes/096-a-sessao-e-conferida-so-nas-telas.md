@@ -12,7 +12,3 @@ Quem abre o rastreio recebe a entrega e não tem conta; perguntar pela sessão a
 A sessão é conferida só nas telas que dependem dela.
 
 Alternativas descartadas: a sessão conferida na aplicação inteira; um marcador no `localStorage` dizendo se existe sessão, que pode mentir quando o cookie vence.
-
-## Consequência
-
-Não registrada além do contexto.

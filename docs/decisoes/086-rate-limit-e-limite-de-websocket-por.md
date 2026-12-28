@@ -10,7 +10,3 @@ Um aparelho costuma receber uma `/64` inteira e trocar de endereço dentro dela;
 ## Decisão
 
 Rate limit e limite de WebSocket por rede `/64` no IPv6.
-
-## Consequência
-
-Não registrada além do contexto.

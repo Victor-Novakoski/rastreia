@@ -12,7 +12,3 @@
 Hot reload com air via `docker-compose.override.yml`.
 
 Alternativas descartadas: `make dev`, arquivo `docker-compose.dev.yml`.
-
-## Consequência
-
-Não registrada além do contexto.

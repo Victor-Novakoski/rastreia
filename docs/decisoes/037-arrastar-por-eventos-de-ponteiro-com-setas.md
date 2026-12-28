@@ -10,7 +10,3 @@ O drag and drop do HTML não funciona no toque; uma biblioteca de arrastar seria
 ## Decisão
 
 Arrastar por eventos de ponteiro, com setas de reserva.
-
-## Consequência
-
-Não registrada além do contexto.

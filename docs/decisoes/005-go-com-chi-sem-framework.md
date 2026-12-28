@@ -12,7 +12,3 @@ Biblioteca padrão + roteador leve deixa o código explícito e fácil de testar
 Go com chi, sem framework.
 
 Alternativas descartadas: Gin, Echo, Fiber.
-
-## Consequência
-
-Não registrada além do contexto.

@@ -12,7 +12,3 @@ Uma linha por requisição no mesmo formato dos outros logs, que dá para pesqui
 Log de requisição próprio, em JSON pelo `slog`, no lugar do `middleware.Logger` do chi.
 
 Alternativas descartadas: Logger do chi, que escreve texto e o caminho com a query; um log separado em cada middleware que nega.
-
-## Consequência
-
-Não registrada além do contexto.

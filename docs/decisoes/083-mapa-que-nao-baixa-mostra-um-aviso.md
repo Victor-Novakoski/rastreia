@@ -10,7 +10,3 @@ O navegador guarda a falha do import dinâmico, então tentar de novo sem recarr
 ## Decisão
 
 Mapa que não baixa mostra um aviso e oferece recarregar a página.
-
-## Consequência
-
-Não registrada além do contexto.

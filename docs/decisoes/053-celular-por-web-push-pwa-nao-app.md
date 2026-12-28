@@ -12,7 +12,3 @@ Avisa como um app sem loja nem segundo código; no iPhone só funciona com o sit
 Celular por Web Push (PWA), não app nativo.
 
 Alternativas descartadas: React Native, SMS.
-
-## Consequência
-
-Não registrada além do contexto.

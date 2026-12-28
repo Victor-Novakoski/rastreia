@@ -12,7 +12,3 @@ Abas abertas juntas usavam o mesmo refresh token, e a API, que trata reuso como 
 Trava entre abas (`navigator.locks`) na renovação do token.
 
 Alternativas descartadas: período de tolerância na API, que deixaria um token roubado valer por alguns segundos.
-
-## Consequência
-
-Não registrada além do contexto.

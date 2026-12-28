@@ -19,7 +19,7 @@ Uma plataforma de rastreio de entregas com quatro partes:
 
 | Persona | Quem é | O que precisa |
 | --- | --- | --- |
-| Transportadora | Dono ou operador da transportadora | Começar a usar sem falar com ninguém; cadastrar e distribuir entregas rápido; ver o que está atrasado ou falhou |
+| Transportadora | Dono ou operador da transportadora | Começar a usar sem falar com ninguém; cadastrar e distribuir entregas rápido; ver o que falhou ou está sem motorista |
 | Motorista | Entregador, no celular, muitas vezes com sinal ruim | Lista do dia e botão grande para mudar status; nada de formulário longo |
 | Cliente final | Quem vai receber | Saber em que pé está a entrega sem criar conta nem ligar |
 
@@ -27,17 +27,18 @@ Uma plataforma de rastreio de entregas com quatro partes:
 
 ```
 pending ──► picked_up ──► in_transit ──► delivered
-   │            │              │
-   └────────────┴──────────────┴──────► failed
+   │            │            │     ▲
+   │            │            ▼     │
+   └────────────┴─────────► failed ┘
 ```
 
 - `pending`: criada, aguardando coleta.
 - `picked_up`: motorista coletou.
 - `in_transit`: a caminho do destinatário.
 - `delivered`: entregue (estado final).
-- `failed`: não foi possível entregar, com motivo (estado final nesta versão).
+- `failed`: não foi possível entregar, com motivo. Pode voltar para `in_transit` numa nova tentativa.
 
-O status só muda por **eventos** registrados pelo motorista (ou pela transportadora), nunca por edição direta. Cada evento guarda quem mudou, quando e uma observação opcional, formando o histórico que o cliente vê.
+O status só muda por **eventos** registrados pelo motorista (ou pela transportadora), nunca por edição direta. Cada evento guarda quem mudou, quando e uma observação opcional, formando o histórico da entrega. No rastreio público, o cliente vê o status e o horário de cada evento, sem a observação.
 
 ## Requisitos funcionais
 

@@ -12,7 +12,3 @@ O formulário mostra o pino no mapa e a transportadora arrasta se cair errado; a
 Coordenadas vêm do front, não de geocodificação na API.
 
 Alternativas descartadas: Nominatim na API ao criar, que exige fila para respeitar 1 req/s e não deixa corrigir.
-
-## Consequência
-
-Não registrada além do contexto.
