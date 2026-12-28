@@ -17,7 +17,7 @@ export function LoadError({ error, onRetry }: { error: unknown; onRetry?: () => 
       <p className="font-semibold">Não foi possível carregar</p>
       <p className="mt-1 text-slate-600">{errorMessage(error)}</p>
       {onRetry && (
-        <button type="button" onClick={onRetry} className="mt-2 font-semibold text-brand-700 underline underline-offset-2">
+        <button type="button" onClick={onRetry} className="mt-2 inline-flex min-h-11 items-center font-semibold text-brand-700 underline underline-offset-2">
           Tentar de novo
         </button>
       )}

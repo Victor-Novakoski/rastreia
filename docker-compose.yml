@@ -45,7 +45,9 @@ services:
       - "127.0.0.1:1025:1025"
 
   api:
-    build: .
+    build:
+      context: .
+      target: prod
     environment:
       DATABASE_URL: postgres://rastreia:rastreia@db:5432/rastreia?sslmode=disable
       REDIS_URL: redis://redis:6379/0
@@ -66,7 +68,9 @@ services:
         condition: service_healthy
 
   worker:
-    build: .
+    build:
+      context: .
+      target: prod
     entrypoint: ["/worker"]
     environment:
       RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/

@@ -13,6 +13,9 @@ import (
 	"github.com/Victor-Novakoski/rastreia/internal/httpx"
 )
 
+// hsts makes browsers use only HTTPS for two years.
+const hsts = "max-age=63072000; includeSubDomains"
+
 // securityHeaders sets headers that keep browsers from sniffing, framing or
 // caching API responses. HSTS only goes out in production, where the API is
 // served over HTTPS.
@@ -26,7 +29,7 @@ func securityHeaders(production bool) func(http.Handler) http.Handler {
 			h.Set("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
 			h.Set("Cache-Control", "no-store")
 			if production {
-				h.Set("Strict-Transport-Security", "max-age=63072000; includeSubDomains")
+				h.Set("Strict-Transport-Security", hsts)
 			}
 			next.ServeHTTP(w, r)
 		})

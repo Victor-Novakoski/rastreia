@@ -13,8 +13,25 @@ RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/ ./cmd/api ./cmd/worker
 
+# Usado só pelo estágio site.
+FROM node:22-alpine AS web
+WORKDIR /web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci
+COPY web .
+# Endereço público do serviço: front e API ficam na mesma origem.
+ARG VITE_API_URL=http://localhost:8080
+ENV VITE_API_URL=$VITE_API_URL VITE_SITE_URL=$VITE_API_URL
+RUN npm run build
+
 FROM gcr.io/distroless/static-debian12:nonroot AS prod
 # A mesma imagem roda a API (padrão) e o worker de notificações (entrypoint /worker).
 COPY --from=build /out/api /out/worker /
 EXPOSE 8080
 ENTRYPOINT ["/api"]
+
+# Front, API e worker num serviço só, para hospedagem gratuita (docs/DEPLOY.md).
+# É o último estágio porque é o que o provedor constrói.
+FROM prod AS site
+COPY --from=web /web/dist /web
+ENV WEB_DIR=/web EMBED_WORKER=true
