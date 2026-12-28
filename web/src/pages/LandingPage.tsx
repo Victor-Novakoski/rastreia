@@ -33,6 +33,14 @@ export function LandingPage() {
             <Logo className="size-6" /> Rastreia
           </span>
           <span>Rastreio de entregas para transportadoras pequenas e médias.</span>
+          <a
+            href="https://github.com/Victor-Novakoski/rastreia"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center font-semibold text-brand-700 underline underline-offset-2"
+          >
+            Código no GitHub
+          </a>
         </div>
       </footer>
     </div>
@@ -79,13 +87,13 @@ function TrackingPreview() {
     { label: 'Aguardando coleta', time: 'Hoje, 08:12', done: true },
     { label: 'Coletado', time: 'Hoje, 09:40', done: true },
     { label: 'Em rota', time: 'Hoje, 13:05', done: true },
-    { label: 'Entregue', time: 'Previsto para hoje', done: false },
+    { label: 'Entregue', time: 'Próximo passo', done: false },
   ]
   return (
     <div aria-hidden="true" className="rounded-2xl bg-white p-5 text-slate-900 shadow-xl md:rotate-1">
       <p className="text-sm text-slate-600">Código RS7K2M9QXA4P</p>
       <p className="mt-1 text-xl font-bold">Olá, Maria</p>
-      <p className="text-sm text-slate-600">Entrega feita por Expresso Sul</p>
+      <p className="text-sm text-slate-600">Transportadora: Expresso Sul</p>
       <div className="mt-3">
         <StatusBadge status="in_transit" size="lg" />
       </div>
@@ -112,7 +120,7 @@ function Audiences() {
         <Card
           title="Sou transportadora"
           icon={<TruckIcon />}
-          text="Cadastre motoristas e entregas, acompanhe tudo num painel e veja na hora o que atrasou ou falhou."
+          text="Cadastre motoristas e entregas, acompanhe tudo num painel e veja na hora o que falhou ou está sem motorista."
         >
           <Link to="/transportadora/cadastro" className={primary}>
             Criar conta

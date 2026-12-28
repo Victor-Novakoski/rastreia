@@ -179,8 +179,14 @@ func TestEnsureDemoCarrier_IsIdempotent(t *testing.T) {
 	svc := NewService(fs)
 	in := CreateInput{Name: "Admin", Email: "admin@example.com", Password: "admin12345"}
 
-	require.NoError(t, svc.EnsureDemoCarrier(context.Background(), in))
-	require.NoError(t, svc.EnsureDemoCarrier(context.Background(), in))
+	owner, created, err := svc.EnsureDemoCarrier(context.Background(), in)
+	require.NoError(t, err)
+	assert.True(t, created)
+	assert.Equal(t, fs.users[0].ID, owner.ID)
+	assert.Equal(t, fs.carriers[0].ID, owner.CarrierID)
+	_, created, err = svc.EnsureDemoCarrier(context.Background(), in)
+	require.NoError(t, err)
+	assert.False(t, created, "the account was already there")
 	require.Len(t, fs.users, 1)
 	assert.Equal(t, auth.RoleCarrier, fs.users[0].Role)
 	require.Len(t, fs.carriers, 1)
@@ -197,10 +203,12 @@ func (startingTogether) GetUserByEmail(context.Context, string) (store.User, err
 func TestEnsureDemoCarrier_TwoInstancesAtOnce(t *testing.T) {
 	fs := &fakeStore{}
 	in := CreateInput{Name: "Admin", Email: "admin@example.com", Password: "admin12345"}
-	require.NoError(t, NewService(fs).EnsureDemoCarrier(context.Background(), in))
+	_, _, err := NewService(fs).EnsureDemoCarrier(context.Background(), in)
+	require.NoError(t, err)
 
-	err := NewService(startingTogether{fs}).EnsureDemoCarrier(context.Background(), in)
+	_, created, err := NewService(startingTogether{fs}).EnsureDemoCarrier(context.Background(), in)
 	assert.NoError(t, err, "the other instance created it first")
+	assert.False(t, created)
 	assert.Len(t, fs.users, 1)
 }
 

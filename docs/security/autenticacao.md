@@ -24,6 +24,7 @@ Itens 5, 7, 8, 10, 14, 18 e 24: login, senhas, força bruta, tokens, cookies, CS
 
 - Limite de 10 tentativas de login por minuto por IP, com 429 e `Retry-After`.
 - Bloqueio por e-mail: depois de 5 senhas erradas, o e-mail fica bloqueado por 1 minuto, e o tempo dobra a cada nova falha até 15 minutos. Vale também para e-mails que não existem, para o bloqueio não revelar quem tem conta. Senha certa zera o contador.
+- E-mail acima de 254 bytes ou senha acima de 72 recebem a mesma resposta de credencial inválida, antes do contador, do banco e do bcrypt. O contador em memória guarda um hash de tamanho fixo do e-mail e descarta entradas vencidas a cada minuto de uso.
 - Cada falha é registrada no log com o IP e uma impressão do e-mail (não o e-mail em si).
 - Com `REDIS_URL`, o contador fica no Redis e vale para todas as instâncias, numa operação atômica (script Lua). As chaves levam um hash SHA-256 do e-mail, nunca o e-mail. Se o Redis não responde, o login devolve 503 em vez de seguir sem proteção.
 

@@ -37,6 +37,9 @@ type Options struct {
 	Production  bool
 	CORSOrigins []string
 	TrustProxy  bool
+	// ClientIPHeader is where the proxy puts the client IP; empty is
+	// X-Forwarded-For.
+	ClientIPHeader string
 	// Redis shares the rate limits between API instances; nil counts in memory.
 	Redis redis.UniversalClient
 	// Requests per minute per IP. Zero uses the defaults.
@@ -45,7 +48,8 @@ type Options struct {
 	TrackingRateLimit int
 }
 
-func New(d Deps) http.Handler {
+// New returns the API's router, which is also its http.Handler.
+func New(d Deps) chi.Router {
 	opts := d.Options
 	if opts.RateLimit == 0 {
 		opts.RateLimit = 120
@@ -65,7 +69,7 @@ func New(d Deps) http.Handler {
 	r.MethodNotAllowed(methodNotAllowed(r))
 	r.Use(middleware.RequestID)
 	if opts.TrustProxy {
-		r.Use(trustedProxy)
+		r.Use(trustedProxy(opts.ClientIPHeader))
 	}
 	r.Use(requestLog, recoverer)
 	r.Use(securityHeaders(opts.Production), corsPolicy(opts.CORSOrigins))
@@ -155,11 +159,21 @@ func New(d Deps) http.Handler {
 // as chi's own handler does.
 func methodNotAllowed(routes chi.Routes) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		for _, m := range []string{http.MethodGet, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete} {
-			if routes.Match(chi.NewRouteContext(), m, r.URL.Path) {
-				w.Header().Add("Allow", m)
-			}
+		for _, m := range allowedMethods(routes, r.URL.Path) {
+			w.Header().Add("Allow", m)
 		}
 		httpx.Error(w, http.StatusMethodNotAllowed, "method not allowed")
 	}
+}
+
+// allowedMethods lists the methods the API takes on a path; none means the
+// path is not a route.
+func allowedMethods(routes chi.Routes, path string) []string {
+	var out []string
+	for _, m := range []string{http.MethodGet, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete} {
+		if routes.Match(chi.NewRouteContext(), m, path) {
+			out = append(out, m)
+		}
+	}
+	return out
 }

@@ -143,7 +143,7 @@ export function DeliveriesPage() {
       <div className="mt-4">
         {deliveries.isPending ? (
           <Loading label="Carregando entregas" />
-        ) : deliveries.isError ? (
+        ) : deliveries.isError && !deliveries.data ? (
           <LoadError error={deliveries.error} onRetry={() => void deliveries.refetch()} />
         ) : rows.length === 0 ? (
           <Empty>
@@ -164,10 +164,10 @@ export function DeliveriesPage() {
               <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
                 <tr>
                   <th className="px-3 py-2 font-semibold">Código</th>
-                  <th className="px-3 py-2 font-semibold">Destinatário</th>
-                  <th className="px-3 py-2 font-semibold">Motorista</th>
+                  <th className="hidden px-3 py-2 font-semibold sm:table-cell">Destinatário</th>
+                  <th className="hidden px-3 py-2 font-semibold sm:table-cell">Motorista</th>
                   <th className="px-3 py-2 font-semibold">Status</th>
-                  <th className="px-3 py-2 font-semibold">Atualizada</th>
+                  <th className="hidden px-3 py-2 font-semibold sm:table-cell">Atualizada</th>
                 </tr>
               </thead>
               <tbody>
@@ -180,13 +180,15 @@ export function DeliveriesPage() {
                       >
                         {d.tracking_code}
                       </Link>
+                      {/* No celular o nome fica aqui e a coluna dele some; só um dos dois é exibido e lido. */}
+                      <span className="block sm:hidden">{d.recipient_name}</span>
                     </td>
-                    <td className="px-3 py-2">{d.recipient_name}</td>
-                    <td className="px-3 py-2">{driverName(d.driver_id)}</td>
+                    <td className="hidden px-3 py-2 sm:table-cell">{d.recipient_name}</td>
+                    <td className="hidden px-3 py-2 sm:table-cell">{driverName(d.driver_id)}</td>
                     <td className="px-3 py-2">
                       <StatusBadge status={d.status} />
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">{formatDateTime(d.updated_at)}</td>
+                    <td className="hidden px-3 py-2 whitespace-nowrap sm:table-cell">{formatDateTime(d.updated_at)}</td>
                   </tr>
                 ))}
               </tbody>
