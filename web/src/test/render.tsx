@@ -1,9 +1,10 @@
-import { QueryClient, QueryClientProvider, type DefaultOptions } from '@tanstack/react-query'
+import { QueryClientProvider, type DefaultOptions } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router'
 import { vi } from 'vitest'
 import { App } from '../App'
+import { createQueryClient } from '../lib/queryClient'
 
 type Handler = (req: { method: string; path: string; body: unknown; headers: Headers }) => [number, unknown?]
 
@@ -36,7 +37,7 @@ export function mockApi(routes: Record<string, Handler>): Call[] {
  * padrão das consultas, como o staleTime de 30 s do main.tsx.
  */
 export function renderApp(path: string, extra?: ReactNode, queries?: DefaultOptions['queries']) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, ...queries } } })
+  const client = createQueryClient({ retry: false, staleTime: 0, ...queries })
   return render(
     <MemoryRouter initialEntries={[path]}>
       <QueryClientProvider client={client}>

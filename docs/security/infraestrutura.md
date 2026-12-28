@@ -19,6 +19,7 @@ Itens 1, 13, 15, 17, 22, 23 e 25: segredos, dependências, rate limit, SSRF, tim
 **Feito**
 - `govulncheck` rodado em 01/10/2026: **nenhuma vulnerabilidade alcançável pelo código**. Ele aponta o GO-2026-5932, no pacote `openpgp` de `golang.org/x/crypto`, que o projeto não usa (só usamos `bcrypt`).
 - Na etapa 2 o testcontainers trouxe o `moby/go-archive` v0.2.0 com o GO-2026-6253 (alcançável só pelo código de teste); atualizado para a v0.3.0, que corrige.
+- Em 24/12/2026, o `go.opentelemetry.io/otel` (também do testcontainers, fora dos binários) foi para a v1.47.0 por causa do GO-2026-6974, e o `package-lock.json` do front recebeu as correções do `npm audit` (React Router, Vite e undici).
 - Imagem final distroless, sem shell nem gerenciador de pacotes, rodando como usuário não-root.
 - `govulncheck` roda na CI em todo PR.
 - `npm audit --omit=dev --audit-level=high` roda na CI do front.
@@ -49,24 +50,24 @@ Se outra URL vinda do usuário aparecer (webhook, geocodificação, imagem por U
 - Timeout curto e sem seguir redirecionamentos.
 - Se o provedor tiver serviço de metadados, exigir acesso autenticado (como o IMDSv2 da AWS).
 
-## 22. Timeouts e negação de serviço — 🟡
+## 22. Timeouts e negação de serviço — ✅
 
 **Feito:** `ReadHeaderTimeout` de 5 s, `ReadTimeout` de 15 s, `WriteTimeout` de 30 s, `IdleTimeout` de 60 s, timeout de 15 s por requisição no roteador, corpo limitado a 1 MB, paginação com máximo de 100 itens e rate limit (item 15).
 
 No WebSocket: no máximo 20 conexões abertas por IP (ou por rede `/64` no IPv6) em cada instância da API, mensagem do cliente limitada a 4 KB, 5 s para mandar o token, ping a cada 30 s e conexão fechada quando o token vence. O WebSocket público só abre para código válido e conta no rate limit do rastreio, e, quando o navegador manda `Origin`, ele precisa estar na lista do CORS.
 
-**Falta:** limite de conexões no pool do banco ajustado para produção (issue [#51](https://github.com/Victor-Novakoski/rastreia/issues/51)).
+O pool do banco tem limite em `DB_MAX_CONNS`; o valor de produção está no [DEPLOY.md](../DEPLOY.md).
 
 ## 23. Falsificação de IP — ✅
 
-O `X-Forwarded-For` só é lido com `TRUST_PROXY=true`, que deve ser ligado apenas atrás do load balancer em produção. Fora disso, o IP é o da conexão. Mesmo com ele ligado, a API usa só o **último** IP do cabeçalho, que é o que o load balancer acrescenta; os da esquerda vêm do cliente e podem ser inventados. Por isso não usamos o `middleware.RealIP` do chi, que pega o primeiro. Testes em `internal/server` cobrem os dois casos.
+O `X-Forwarded-For` só é lido com `TRUST_PROXY=true`, que deve ser ligado apenas atrás do load balancer em produção. Fora disso, o IP é o da conexão. Mesmo com ele ligado, a API usa só o **último** IP do cabeçalho, que é o que o load balancer acrescenta; os da esquerda vêm do cliente e podem ser inventados. Se o provedor informa o IP em outro cabeçalho, `CLIENT_IP_HEADER` diz qual; só use um que o proxy sempre sobrescreve. Por isso não usamos o `middleware.RealIP` do chi, que pega o primeiro. Testes em `internal/server` cobrem os dois casos.
 
 ## 25. Banco de dados exposto — 🟡
 
 **Desenvolvimento:** ✅ o Postgres do compose publica a porta só em `127.0.0.1`, então outras máquinas da rede não chegam nele.
 
 **Produção**
-- Banco em sub-rede privada, sem IP público, acessível só pela API.
+- Banco em sub-rede privada, sem IP público, acessível só pela API. No plano gratuito do Neon isso não existe: a proteção é a senha gerada e o TLS ([decisão 099](../decisoes/099-render-neon-e-cloudamqp-num-servico-so.md)).
 - `sslmode=require` na conexão.
 - Usuário da aplicação sem permissão de alterar schema; migrations com usuário próprio.
 - Backups automáticos e criptografados.
