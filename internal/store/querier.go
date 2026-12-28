@@ -86,6 +86,12 @@ type Querier interface {
 	// commits or rolls back.
 	ReserveIdempotencyKey(ctx context.Context, arg ReserveIdempotencyKeyParams) (IdempotencyKey, error)
 	RevokeRefreshFamily(ctx context.Context, familyID string) error
+	// The queries of the demo account's sample data (internal/demo), which is
+	// born with a history: the dates and the status are given, not the defaults.
+	SeedDelivery(ctx context.Context, arg SeedDeliveryParams) (Delivery, error)
+	// SeedDeliveryEvent records a past event already marked as published, so the
+	// relay never sends a notification about it.
+	SeedDeliveryEvent(ctx context.Context, arg SeedDeliveryEventParams) error
 	// SetDeliveryStatus only changes the row if the status is still the one the
 	// caller saw, so two concurrent events cannot both apply, and if the
 	// recipient's data was not erased in the meantime.

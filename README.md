@@ -83,7 +83,7 @@ docker compose up --build
 | E-mails enviados (Mailpit) | http://localhost:8025 |
 | Painel do RabbitMQ | http://localhost:15672 (usuário e senha da `RABBITMQ_URL` no `.env.example`) |
 
-A API cria uma conta de demonstração, a "Transportadora Demo", que começa vazia. Qualquer pessoa também pode criar a própria transportadora pela página inicial.
+A API cria uma conta de demonstração, a "Transportadora Demo", que já começa com motoristas, entregas e uma rota do dia de exemplo (a senha dos motoristas de exemplo é aleatória: para entrar no app do motorista, cadastre o seu no painel). Qualquer pessoa também pode criar a própria transportadora pela página inicial.
 
 O e-mail e a senha dessa conta são os de `ADMIN_EMAIL` e `ADMIN_PASSWORD` no `.env.example`. Em produção, a API recusa subir com a senha de exemplo.
 
