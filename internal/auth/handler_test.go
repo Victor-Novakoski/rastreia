@@ -1,9 +1,11 @@
 package auth
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -14,6 +16,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/Victor-Novakoski/rastreia/internal/httpx"
 	"github.com/Victor-Novakoski/rastreia/internal/store"
 )
 
@@ -87,6 +90,88 @@ func TestLogin_LocksAfterRepeatedFailures(t *testing.T) {
 	rec := login("correct-horse")
 	assert.Equal(t, http.StatusTooManyRequests, rec.Code, "even the right password waits for the lock")
 	assert.NotEmpty(t, rec.Header().Get("Retry-After"))
+}
+
+// untouched fails the test if the login reaches the guard or the database.
+type untouched struct{ t *testing.T }
+
+func (u untouched) GetUserByEmail(context.Context, string) (store.User, error) {
+	u.t.Error("database reached")
+	return store.User{}, pgx.ErrNoRows
+}
+
+func (u untouched) Check(context.Context, string) (time.Duration, error) {
+	u.t.Error("guard reached")
+	return 0, nil
+}
+
+func (u untouched) Fail(context.Context, string) error {
+	u.t.Error("guard reached")
+	return nil
+}
+
+func (u untouched) Success(context.Context, string) error {
+	u.t.Error("guard reached")
+	return nil
+}
+
+func TestLogin_RefusesOversizedCredentials(t *testing.T) {
+	cases := map[string]loginRequest{
+		"e-mail":   {Email: strings.Repeat("a", 243) + "@example.com", Password: "correct-horse"},
+		"password": {Email: "ana@example.com", Password: strings.Repeat("a", MaxPasswordBytes+1)},
+	}
+	for name, body := range cases {
+		t.Run(name, func(t *testing.T) {
+			fake := untouched{t}
+			h := NewHandler(fake, NewTokens(testSecret, time.Hour), fake, NewSessions(newFakeSessions(), time.Hour), CookieOptions{})
+			raw, err := json.Marshal(body)
+			require.NoError(t, err)
+
+			rec := httptest.NewRecorder()
+			h.Login(rec, httptest.NewRequest(http.MethodPost, "/auth/login", bytes.NewReader(raw)))
+			assert.Equal(t, http.StatusUnauthorized, rec.Code)
+			assert.JSONEq(t, `{"error":"invalid e-mail or password"}`, rec.Body.String())
+		})
+	}
+}
+
+func TestRefresh_LogsTheReason(t *testing.T) {
+	fake := newFakeSessions()
+	sessions := NewSessions(fake, time.Hour)
+	h := NewHandler(fakeUsers{}, NewTokens(testSecret, time.Hour), NewLoginGuard(), sessions,
+		CookieOptions{AllowedOrigins: []string{testOrigin}})
+
+	past := NewSessions(fake, time.Hour)
+	past.now = func() time.Time { return time.Now().Add(-2 * time.Hour) }
+	expired, err := past.Start(t.Context(), 7)
+	require.NoError(t, err)
+	reused, err := sessions.Start(t.Context(), 7)
+	require.NoError(t, err)
+	_, _, err = sessions.Rotate(t.Context(), reused.Value)
+	require.NoError(t, err)
+
+	cases := []struct{ name, token, reason, body string }{
+		{"no cookie", "", "missing session", "missing session"},
+		{"unknown token", "unknown-token", "invalid session", "invalid session"},
+		{"expired token", expired.Value, "expired session", "invalid session"},
+		{"reused token", reused.Value, "reused session", "invalid session"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, logged := httpx.WithLogAttrs(t.Context())
+			req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/auth/refresh", nil)
+			req.Header.Set("Origin", testOrigin)
+			if tc.token != "" {
+				req.AddCookie(&http.Cookie{Name: RefreshCookie, Value: tc.token})
+			}
+			rec := httptest.NewRecorder()
+			h.Refresh(rec, req)
+
+			assert.Equal(t, http.StatusUnauthorized, rec.Code)
+			assert.JSONEq(t, `{"error":"`+tc.body+`"}`, rec.Body.String())
+			assert.Equal(t, []slog.Attr{slog.String("reason", tc.reason)}, logged.Attrs(), "only the reason, never the token")
+		})
+	}
 }
 
 const testOrigin = "http://localhost:5173"
