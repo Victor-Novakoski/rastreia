@@ -19,6 +19,12 @@ import (
 // expired, revoked or already used. The client just has to log in again.
 var ErrInvalidSession = errors.New("invalid session")
 
+// They are ErrInvalidSession to the client; the log tells them apart.
+var (
+	errExpiredSession = fmt.Errorf("%w: expired", ErrInvalidSession)
+	errReusedSession  = fmt.Errorf("%w: reused", ErrInvalidSession)
+)
+
 type SessionStore interface {
 	CreateRefreshToken(ctx context.Context, arg store.CreateRefreshTokenParams) error
 	GetRefreshToken(ctx context.Context, tokenHash []byte) (store.GetRefreshTokenRow, error)
@@ -64,8 +70,11 @@ func (s *Sessions) Rotate(ctx context.Context, raw string) (Claims, RefreshToken
 	if err != nil {
 		return Claims{}, RefreshToken{}, fmt.Errorf("get refresh token: %w", err)
 	}
-	if rt.RevokedAt != nil || !s.now().Before(rt.ExpiresAt) {
+	if rt.RevokedAt != nil {
 		return Claims{}, RefreshToken{}, ErrInvalidSession
+	}
+	if !s.now().Before(rt.ExpiresAt) {
+		return Claims{}, RefreshToken{}, errExpiredSession
 	}
 	if rt.UsedAt != nil {
 		return Claims{}, RefreshToken{}, s.revokeOnReuse(ctx, rt)
@@ -101,7 +110,7 @@ func (s *Sessions) revokeOnReuse(ctx context.Context, rt store.GetRefreshTokenRo
 	if err := s.store.RevokeRefreshFamily(ctx, rt.FamilyID); err != nil {
 		return fmt.Errorf("revoke refresh family: %w", err)
 	}
-	return ErrInvalidSession
+	return errReusedSession
 }
 
 func (s *Sessions) issue(ctx context.Context, userID int64, family string) (RefreshToken, error) {

@@ -262,3 +262,40 @@ func TestPG_FullRoute(t *testing.T) {
 	_, err = f.routes.Add(ctx, f.ana, f.create(t, "999", 0.5, &f.ana).TrackingCode)
 	assert.ErrorIs(t, err, apperr.ErrConflict, "one package too many")
 }
+
+func TestPG_OptimizeKeepsDeliveredStopsFirst(t *testing.T) {
+	f := setup(t)
+	ctx := context.Background()
+
+	near := f.create(t, "100", 0.01, &f.ana)
+	doneOffMap := f.create(t, "600", 0, &f.ana)
+	pendingOffMap := f.create(t, "700", 0, &f.ana)
+	done := f.create(t, "500", 0.05, &f.ana)
+	// One of the two packages is delivered: the stop is still to be visited.
+	half := f.create(t, "400", 0.04, &f.ana)
+	halfDone := f.create(t, "400", 0.04, &f.ana)
+	_, err := f.pool.Exec(ctx, `UPDATE deliveries SET latitude = NULL, longitude = NULL WHERE id = ANY($1)`,
+		[]int64{doneOffMap.ID, pendingOffMap.ID})
+	require.NoError(t, err)
+
+	for _, d := range []delivery.Delivery{near, doneOffMap, pendingOffMap, done, half, halfDone} {
+		_, err = f.routes.Add(ctx, f.ana, d.TrackingCode)
+		require.NoError(t, err)
+	}
+	for _, d := range []delivery.Delivery{doneOffMap, done, halfDone} {
+		for _, st := range []string{delivery.StatusPickedUp, delivery.StatusInTransit, delivery.StatusDelivered} {
+			_, err = f.deliveries.AddEvent(ctx, f.ana, d.ID, delivery.EventInput{Status: st})
+			require.NoError(t, err)
+		}
+	}
+
+	r, err := f.routes.Optimize(ctx, f.ana, nil)
+	require.NoError(t, err)
+	assert.Equal(t, [][]int64{{doneOffMap.ID}, {done.ID}, {half.ID, halfDone.ID}, {near.ID}, {pendingOffMap.ID}}, ids(r),
+		"delivered stops first, then from the last of them, off the map at the end")
+
+	r, err = f.routes.Optimize(ctx, f.ana, &route.Point{Lat: -23.55, Lng: -46.63})
+	require.NoError(t, err)
+	assert.Equal(t, [][]int64{{doneOffMap.ID}, {done.ID}, {near.ID}, {half.ID, halfDone.ID}, {pendingOffMap.ID}}, ids(r),
+		"the driver's position wins over the last delivered stop")
+}

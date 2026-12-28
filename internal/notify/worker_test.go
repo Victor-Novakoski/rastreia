@@ -14,6 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/testcontainers/testcontainers-go/modules/rabbitmq"
 
+	"github.com/Victor-Novakoski/rastreia/internal/config"
 	"github.com/Victor-Novakoski/rastreia/internal/notify"
 )
 
@@ -213,4 +214,17 @@ func TestWorker_DiscardsPushWithoutKeys(t *testing.T) {
 	require.Eventually(t, func() bool { return mailer.count() == 3 }, 10*time.Second, 50*time.Millisecond)
 	require.Eventually(t, func() bool { return queueLen(t, url, notify.PushQueue) == 0 }, 10*time.Second, 50*time.Millisecond,
 		"nothing piles up in the push queue")
+}
+
+func TestWorkerFromConfig_EmptiesTheQueuesOfChannelsThatAreOff(t *testing.T) {
+	url := rabbit(t)
+	purge(t, url)
+	startWorker(t, notify.NewWorkerFromConfig(config.Worker{RabbitMQURL: url}, nil))
+	publish(t, url, fresh("delivered"))
+	for _, q := range []string{notify.EmailQueue, notify.PushQueue} {
+		assert.Eventually(t, func() bool { return queueLen(t, url, q) == 0 }, 10*time.Second, 100*time.Millisecond, q)
+	}
+	for _, q := range []string{notify.EmailDeadQueue, notify.PushDeadQueue} {
+		assert.Zero(t, queueLen(t, url, q), q)
+	}
 }

@@ -2,7 +2,6 @@ package auth
 
 import (
 	"context"
-	"crypto/sha256"
 	"encoding/hex"
 	"time"
 
@@ -56,7 +55,7 @@ func (g *RedisGuard) Success(ctx context.Context, email string) error {
 }
 
 func (g *RedisGuard) keys(email string) (fails, lock string) {
-	sum := sha256.Sum256([]byte(key(email)))
+	sum := key(email)
 	id := hex.EncodeToString(sum[:])
 	return "rastreia:login:" + id + ":fails", "rastreia:login:" + id + ":lock"
 }
