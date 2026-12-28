@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { Alert } from '../../components/Alert'
 import { StatusBadge } from '../../components/StatusBadge'
 import { Empty, LoadError, Loading } from '../../components/States'
 import type { Delivery } from '../../lib/deliveries'
@@ -8,13 +9,18 @@ import { formatDateTime } from '../../lib/format'
 export function DriverDeliveriesPage() {
   const deliveries = useMyDeliveries()
   if (deliveries.isPending) return <Loading label="Carregando entregas" />
-  if (deliveries.isError) return <LoadError error={deliveries.error} onRetry={() => void deliveries.refetch()} />
+  if (deliveries.isLoadingError) return <LoadError error={deliveries.error} onRetry={() => void deliveries.refetch()} />
 
   // Pendentes primeiro; as concluídas ficam embaixo, para consulta.
   const open = deliveries.data.filter((d) => d.status !== 'delivered')
   const done = deliveries.data.filter((d) => d.status === 'delivered')
   return (
     <>
+      {deliveries.isError && (
+        <div className="mb-3">
+          <Alert>Não deu para atualizar. Mostrando a última versão.</Alert>
+        </div>
+      )}
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold">Para fazer ({open.length})</h1>
         <button

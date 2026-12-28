@@ -17,6 +17,7 @@ import (
 	"github.com/Victor-Novakoski/rastreia/internal/config"
 	"github.com/Victor-Novakoski/rastreia/internal/database"
 	"github.com/Victor-Novakoski/rastreia/internal/delivery"
+	"github.com/Victor-Novakoski/rastreia/internal/demo"
 	"github.com/Victor-Novakoski/rastreia/internal/notify"
 	"github.com/Victor-Novakoski/rastreia/internal/push"
 	"github.com/Victor-Novakoski/rastreia/internal/realtime"
@@ -47,7 +48,7 @@ func run() error {
 	if err := database.Migrate(cfg.DatabaseURL); err != nil {
 		return err
 	}
-	pool, err := database.Connect(ctx, cfg.DatabaseURL)
+	pool, err := database.Connect(ctx, cfg.DatabaseURL, cfg.DBMaxConns)
 	if err != nil {
 		return err
 	}
@@ -85,6 +86,25 @@ func run() error {
 		go notify.NewRelay(pool, pub).Run(ctx)
 	}
 
+	if cfg.EmbedWorker {
+		workerCfg, err := config.LoadWorker()
+		if err != nil {
+			return err
+		}
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			if err := notify.NewWorkerFromConfig(workerCfg, pool).Run(ctx); err != nil {
+				slog.Error("embedded worker stopped", "err", err)
+			}
+		}()
+		// Runs before pool.Close: the message in hand still needs the database.
+		defer func() {
+			stop()
+			<-done
+		}()
+	}
+
 	go retention.NewJob(queries, time.Duration(cfg.RetentionDays)*24*time.Hour).Run(ctx)
 
 	var pushes *push.Handler
@@ -93,45 +113,59 @@ func run() error {
 	}
 
 	if cfg.AdminEmail != "" {
-		err := users.EnsureDemoCarrier(ctx, user.CreateInput{
+		owner, created, err := users.EnsureDemoCarrier(ctx, user.CreateInput{
 			Name: cfg.AdminName, Email: cfg.AdminEmail, Password: cfg.AdminPassword,
 		})
 		if err != nil {
 			return err
+		}
+		// The sample data is a convenience: without it the API still serves.
+		if created {
+			if err := demo.Seed(ctx, pool, owner.CarrierID, owner.ID); err != nil {
+				slog.Error("demo seed", "err", err)
+			}
 		}
 	}
 
 	authHandler := auth.NewHandler(queries, tokens, guard,
 		auth.NewSessions(queries, cfg.RefreshTTL),
 		auth.CookieOptions{AllowedOrigins: cfg.AllowedOrigins()})
+	routes := server.New(server.Deps{
+		Tokens:     tokens,
+		Auth:       authHandler,
+		Users:      user.NewHandler(users, authHandler),
+		Deliveries: delivery.NewHandler(deliveries),
+		Routes:     route.NewHandler(route.NewService(route.NewPGStore(pool), deliveries)),
+		Live:       delivery.NewLiveHandler(deliveries, live, tokens),
+		Push:       pushes,
+		Ready: func(r *http.Request) error {
+			if err := pool.Ping(r.Context()); err != nil {
+				return fmt.Errorf("database: %w", err)
+			}
+			if rdb != nil {
+				if err := rdb.Ping(r.Context()).Err(); err != nil {
+					return fmt.Errorf("redis: %w", err)
+				}
+			}
+			return nil
+		},
+		Options: server.Options{
+			Production:     cfg.IsProduction(),
+			CORSOrigins:    cfg.AllowedOrigins(),
+			TrustProxy:     cfg.TrustProxy,
+			ClientIPHeader: cfg.ClientIPHeader,
+			Redis:          rdb,
+		},
+	})
+	var handler http.Handler = routes
+	if cfg.WebDir != "" {
+		if handler, err = server.WithWeb(routes, cfg.WebDir, cfg.IsProduction()); err != nil {
+			return err
+		}
+	}
 	srv := &http.Server{
-		Addr: ":" + cfg.Port,
-		Handler: server.New(server.Deps{
-			Tokens:     tokens,
-			Auth:       authHandler,
-			Users:      user.NewHandler(users, authHandler),
-			Deliveries: delivery.NewHandler(deliveries),
-			Routes:     route.NewHandler(route.NewService(route.NewPGStore(pool), deliveries)),
-			Live:       delivery.NewLiveHandler(deliveries, live, tokens),
-			Push:       pushes,
-			Ready: func(r *http.Request) error {
-				if err := pool.Ping(r.Context()); err != nil {
-					return fmt.Errorf("database: %w", err)
-				}
-				if rdb != nil {
-					if err := rdb.Ping(r.Context()).Err(); err != nil {
-						return fmt.Errorf("redis: %w", err)
-					}
-				}
-				return nil
-			},
-			Options: server.Options{
-				Production:  cfg.IsProduction(),
-				CORSOrigins: cfg.AllowedOrigins(),
-				TrustProxy:  cfg.TrustProxy,
-				Redis:       rdb,
-			},
-		}),
+		Addr:              ":" + cfg.Port,
+		Handler:           handler,
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      30 * time.Second,
