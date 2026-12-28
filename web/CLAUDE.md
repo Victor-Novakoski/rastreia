@@ -5,6 +5,7 @@ Vite + React + TypeScript + Tailwind, React Router e TanStack Query. Aplicação
 ## Regras
 
 - **Sessão:** access token só em memória, renovado no 401 por `/auth/refresh`. A renovação passa por uma trava entre abas (`navigator.locks`); duas renovações com o mesmo refresh token derrubam a sessão.
+- O `QueryClient` vem de `lib/queryClient.ts` (testes inclusive), com `networkMode: 'always'`: sem sinal a chamada falha e a tela avisa, em vez de ficar pausada.
 - A sessão é conferida só nas telas que dependem dela. O rastreio público não chama `/auth/refresh`.
 - Sair só quando a API confirma; cache limpo ao trocar de conta.
 - **CSP** numa `<meta>` injetada no build (`csp.ts`); só libera os hosts de OpenStreetMap, ViaCEP e Nominatim. `frame-ancestors` precisa ir no cabeçalho do host.
