@@ -7,21 +7,26 @@ import (
 )
 
 // trustedProxy rewrites r.RemoteAddr to the client IP reported by the proxy
-// in front of the API. It reads the RIGHTMOST X-Forwarded-For entry: that is
-// the one our own load balancer appended. Entries to its left come from the
-// client and can be forged, which is why chi's RealIP (leftmost value) is not
-// used. Only enable it when the API is reachable solely through that proxy.
-func trustedProxy(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if ip := lastForwardedFor(r); ip != "" {
-			r.RemoteAddr = net.JoinHostPort(ip, "0")
-		}
-		next.ServeHTTP(w, r)
-	})
+// in front of the API, in header (X-Forwarded-For when empty). It reads the
+// RIGHTMOST entry: that is the one our own load balancer appended. Entries to
+// its left come from the client and can be forged, which is why chi's RealIP
+// (leftmost value) is not used. Only enable it when the API is reachable
+// solely through that proxy, and only name a header the proxy always sets.
+func trustedProxy(header string) func(http.Handler) http.Handler {
+	if header == "" {
+		header = "X-Forwarded-For"
+	}
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if ip := lastIP(r.Header.Values(header)); ip != "" {
+				r.RemoteAddr = net.JoinHostPort(ip, "0")
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
 }
 
-func lastForwardedFor(r *http.Request) string {
-	values := r.Header.Values("X-Forwarded-For")
+func lastIP(values []string) string {
 	if len(values) == 0 {
 		return ""
 	}
