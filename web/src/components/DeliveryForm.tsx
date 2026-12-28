@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { digits, formatCEP, formatPhone, geocode, lookupCEP, states, type LatLng } from '../lib/address'
 import type { DeliveryInput, Driver } from '../lib/deliveries'
 import type { FieldErrors } from '../lib/fields'
@@ -11,7 +11,10 @@ type Props = {
   /** Endereço numa linha de uma entrega antiga, que ainda não tem as partes. */
   legacyAddress?: string
   drivers: Driver[]
+  /** Só troca de objeto quando chega uma resposta nova: é o que move o foco. */
   errors: FieldErrors
+  /** Aviso de erro ou de sucesso do envio, junto do botão. */
+  notice?: ReactNode
   sending: boolean
   submitLabel: string
   onSubmit: (input: DeliveryInput) => void
@@ -23,7 +26,7 @@ type Lookup = { state: 'idle' | 'loading' | 'done' } | { state: 'error'; message
  * Formulário de criação e edição de entrega. O CEP preenche rua, bairro,
  * cidade e UF; o endereço vira um pino no mapa que dá para arrastar.
  */
-export function DeliveryForm({ initial, legacyAddress, drivers, errors, sending, submitLabel, onSubmit }: Props) {
+export function DeliveryForm({ initial, legacyAddress, drivers, errors, notice, sending, submitLabel, onSubmit }: Props) {
   const [name, setName] = useState(initial?.recipient_name ?? '')
   const [email, setEmail] = useState(initial?.recipient_email ?? '')
   const [phone, setPhone] = useState(formatPhone(initial?.recipient_phone ?? ''))
@@ -47,6 +50,12 @@ export function DeliveryForm({ initial, legacyAddress, drivers, errors, sending,
   const cepInput = useRef<HTMLInputElement>(null)
   // Só a resposta do último CEP digitado vale.
   const cepRequest = useRef(0)
+  const form = useRef<HTMLFormElement>(null)
+
+  // O formulário é longo: depois de um 422, leva ao primeiro campo com erro.
+  useEffect(() => {
+    form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+  }, [errors])
 
   /**
    * O pino marca o endereço: se CEP, rua, número, cidade ou UF mudam, ele sai
@@ -141,7 +150,7 @@ export function DeliveryForm({ initial, legacyAddress, drivers, errors, sending,
   const canSearchMap = street.trim() !== '' && city.trim() !== '' && uf !== ''
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-6">
+    <form ref={form} onSubmit={submit} className="flex flex-col gap-6">
       <fieldset className="flex flex-col gap-4">
         <legend className="mb-2 text-lg font-semibold">Destinatário</legend>
         <TextField
@@ -335,6 +344,7 @@ export function DeliveryForm({ initial, legacyAddress, drivers, errors, sending,
           </option>
         ))}
       </SelectField>
+      {notice}
       <Button type="submit" loading={sending} className="self-start">
         {submitLabel}
       </Button>

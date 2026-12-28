@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { Alert } from '../../components/Alert'
 import { DeliveryForm } from '../../components/DeliveryForm'
@@ -40,7 +40,8 @@ export function DeliveryPage() {
         <p className="mt-4 text-lg font-semibold">Entrega não encontrada.</p>
       ) : delivery.isPending ? (
         <Loading label="Carregando entrega" />
-      ) : delivery.isError ? (
+      ) : !delivery.data ? (
+        // Com dados em tela, uma atualização que falha não desmonta o formulário.
         <LoadError error={delivery.error} onRetry={() => void delivery.refetch()} />
       ) : (
         <Details delivery={delivery.data} />
@@ -107,7 +108,7 @@ function Details({ delivery }: { delivery: Delivery }) {
             {delivery.anonymized_at ? (
               <p className="text-slate-600">Dados apagados.</p>
             ) : (
-              <EditDelivery delivery={delivery} />
+              <EditDelivery key={delivery.id} delivery={delivery} />
             )}
           </div>
         </section>
@@ -177,33 +178,41 @@ function EditDelivery({ delivery }: { delivery: Delivery }) {
   const queryClient = useQueryClient()
   const drivers = useDrivers()
   const [saved, setSaved] = useState(false)
-  const initial = inputOf(delivery)
+  // A base da comparação é a dos valores com que o formulário foi montado, não
+  // a mais recente: senão salvar desfaria o que outra pessoa mudou enquanto a
+  // tela estava aberta. Ao salvar, o formulário remonta com a resposta.
+  const [form, setForm] = useState({ delivery, version: 0 })
+  const initial = inputOf(form.delivery)
   const save = useMutation({
     mutationFn: (input: DeliveryInput) => updateDelivery(api, delivery.id, changes(initial, input)),
     onMutate: () => setSaved(false),
     onSuccess: (d) => {
       queryClient.setQueryData(['delivery', d.id], d)
       void queryClient.invalidateQueries({ queryKey: ['deliveries'] })
+      setForm(({ version }) => ({ delivery: d, version: version + 1 }))
       setSaved(true)
     },
   })
 
+  const errors = useMemo(() => fieldErrors(save.error), [save.error])
+
   if (drivers.isPending) return <Loading />
-  if (drivers.isError) return <LoadError error={drivers.error} onRetry={() => void drivers.refetch()} />
+  if (!drivers.data) return <LoadError error={drivers.error} onRetry={() => void drivers.refetch()} />
   return (
-    <div className="flex flex-col gap-3">
-      {saved && <Alert tone="success">Alterações salvas.</Alert>}
-      {save.isError && <Alert>{errorMessage(save.error)}</Alert>}
-      <DeliveryForm
-        initial={initial}
-        legacyAddress={delivery.postal_code ? undefined : delivery.address}
-        drivers={drivers.data}
-        errors={fieldErrors(save.error)}
-        sending={save.isPending}
-        submitLabel="Salvar"
-        onSubmit={(input) => save.mutate(input)}
-      />
-    </div>
+    <DeliveryForm
+      key={form.version}
+      initial={initial}
+      legacyAddress={form.delivery.postal_code ? undefined : form.delivery.address}
+      drivers={drivers.data}
+      errors={errors}
+      notice={
+        (saved && <Alert tone="success">Alterações salvas.</Alert>) ||
+        (save.isError && <Alert>{errorMessage(save.error)}</Alert>)
+      }
+      sending={save.isPending}
+      submitLabel="Salvar"
+      onSubmit={(input) => save.mutate(input)}
+    />
   )
 }
 
