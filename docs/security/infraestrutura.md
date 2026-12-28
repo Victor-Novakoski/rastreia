@@ -19,6 +19,7 @@ Itens 1, 13, 15, 17, 22, 23 e 25: segredos, dependências, rate limit, SSRF, tim
 **Feito**
 - `govulncheck` rodado em 01/10/2026: **nenhuma vulnerabilidade alcançável pelo código**. Ele aponta o GO-2026-5932, no pacote `openpgp` de `golang.org/x/crypto`, que o projeto não usa (só usamos `bcrypt`).
 - Na etapa 2 o testcontainers trouxe o `moby/go-archive` v0.2.0 com o GO-2026-6253 (alcançável só pelo código de teste); atualizado para a v0.3.0, que corrige.
+- Em 24/12/2026, o `go.opentelemetry.io/otel` (também do testcontainers, fora dos binários) foi para a v1.47.0 por causa do GO-2026-6974, e o `package-lock.json` do front recebeu as correções do `npm audit` (React Router, Vite e undici).
 - Imagem final distroless, sem shell nem gerenciador de pacotes, rodando como usuário não-root.
 - `govulncheck` roda na CI em todo PR.
 - `npm audit --omit=dev --audit-level=high` roda na CI do front.
